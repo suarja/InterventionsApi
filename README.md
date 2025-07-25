@@ -171,3 +171,14 @@ DELETE /api/photos/1
 - [ ] Sécurité API Key
 - [ ] Tests unitaires (bonus)
 - [ ] Interface admin (bonus)
+
+
+## Step by Step Guide 
+### Doctrine 
+[Doctrine setup](https://symfony.com/doc/current/doctrine.html)
+- `composer require symfony/orm-pack` -> ORM 
+- `composer require --dev symfony/maker-bundle` -> helper for data types
+  - mysql avec un db setup en local et un [adminer](https://www.adminer.org/en/) pour la gestion 
+  - DATABASE_URL="mysql://root:PASSWORD@127.0.0.1:3306/main?serverVersion=9.3.0&charset=utf8mb4"
+  -  `php bin/console doctrine:database:create` -> create db
+- composer require --dev friendsofphp/php-cs-fixer -> formatting
