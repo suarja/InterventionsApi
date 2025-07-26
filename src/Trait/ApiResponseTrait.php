@@ -7,6 +7,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 trait ApiResponseTrait
 {
+
     /**
      * Create a successful API response with standardized format.
      *
