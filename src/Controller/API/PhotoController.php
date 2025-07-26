@@ -4,9 +4,15 @@ declare(strict_types=1);
 
 namespace App\Controller\API;
 
+use App\Entity\Intervention;
+use App\Entity\Photo;
+use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Routing\Requirement\Requirement;
+use Vich\UploaderBundle\Templating\Helper\UploaderHelper;
 
 class PhotoController extends AbstractController
 {
@@ -18,6 +24,32 @@ class PhotoController extends AbstractController
     public function createPhoto(): Response
     {
         return $this->json([]);
+    }
+
+    #[Route('/api/interventions/{id}/photos', name: 'photos.update', requirements: ['id' => Requirement::DIGITS], methods: ['POST'])]
+    public function upload(Request $request, Intervention $intervention, EntityManagerInterface $entityManager): Response
+    {
+        $photo = new Photo();
+        $photo->setIntervention($intervention);
+        $file = $request->files->get('photo');
+        $photo->setImageName($file->getClientOriginalName());
+        $photo->setImageFile($file);
+
+        $photo->setFormat($file->getClientMimeType());
+        $photo->setCreatedAt(new \DateTime('now'));
+        $photo->setUpdatedAt(new \DateTimeImmutable('now'));
+
+        $photo->setFilePath($file->getRealPath());
+
+        $entityManager->persist($photo);
+        $entityManager->flush();
+        # Return success response
+    return $this->json(
+      $photo
+        , Response::HTTP_CREATED, [], [
+            'groups' => ['upload']
+        ]
+    );
     }
 
 

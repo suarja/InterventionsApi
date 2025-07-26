@@ -7,6 +7,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ORM\Entity(repositoryClass: InterventionRepository::class)]
 class Intervention
@@ -14,15 +15,19 @@ class Intervention
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups("interventions.index")]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups("interventions.index")]
     private ?string $serviceReference = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups("interventions.index")]
     private ?string $internalOrder = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
+    #[Groups("interventions.index")]
     private ?\DateTime $createdAt = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]

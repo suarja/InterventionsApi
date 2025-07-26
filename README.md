@@ -200,3 +200,5 @@ DELETE /api/photos/1
 **Serialization**
 - `composer require serializer` -> handling json
 
+[Upload Image](https://symfony.com/doc/current/controller/upload_file.html)
+- `composer require vich/uploader-bundle` -> recommended lib to handle file upload
