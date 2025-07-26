@@ -27,10 +27,50 @@ class PhotoController extends AbstractController
     {
         try {
             $baseUrl = $request->server->get('SYMFONY_APPLICATION_DEFAULT_ROUTE_URL');
-            $photos = $photoRepository->findAllWithUrl($helper, $baseUrl);
+
+            // Check for filters
+            $serviceReference = $request->query->get('service_reference');
+            $internalOrder = $request->query->get('internal_order');
+            $format = $request->query->get('format');
+
+            if ($serviceReference) {
+                $photos = $photoRepository->findByServiceReference($serviceReference);
+                foreach ($photos as $photo) {
+                    $photoRepository->overrideFilePath($helper, $photo, $baseUrl);
+                }
+            } elseif ($internalOrder) {
+                $photos = $photoRepository->findByInternalOrder($internalOrder);
+                foreach ($photos as $photo) {
+                    $photoRepository->overrideFilePath($helper, $photo, $baseUrl);
+                }
+            } elseif ($format) {
+                $photos = $photoRepository->findByFormat($format);
+                foreach ($photos as $photo) {
+                    $photoRepository->overrideFilePath($helper, $photo, $baseUrl);
+                }
+            } else {
+                $photos = $photoRepository->findAllWithUrl($helper, $baseUrl);
+            }
+
+            if (empty($photos)) {
+                return $this->apiError(
+                    'NOT_FOUND',
+                    'Photos not found',
+                    [
+                        'filters' => $request->query->all(),
+                        'hint' => 'Check passed query parameters',
+                    ],
+                    Response::HTTP_NOT_FOUND
+                );
+            }
 
             return $this->apiSuccessWithSerialization($photos, [
                 'count' => count($photos),
+                'filters' => array_filter([
+                    'service_reference' => $serviceReference,
+                    'internal_order' => $internalOrder,
+                    'format' => $format,
+                ]),
             ], ['groups' => 'photos.list']);
         } catch (\Exception $e) {
             return $this->apiError(

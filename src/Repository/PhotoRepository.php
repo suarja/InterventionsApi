@@ -74,12 +74,12 @@ class PhotoRepository extends ServiceEntityRepository
      *
      * @return Photo[]
      */
-    public function findByReferencePrestation(string $referencePrestation): array
+    public function findByServiceReference(string $referencePrestation): array
     {
         return $this->createQueryBuilder('p')
             ->innerJoin('p.intervention', 'i')
             ->addSelect('i')
-            ->where('i.referencePrestation = :ref')
+            ->where('i.serviceReference = :ref')
             ->setParameter('ref', $referencePrestation)
             ->orderBy('p.createdAt', 'DESC')
             ->getQuery()
@@ -91,13 +91,30 @@ class PhotoRepository extends ServiceEntityRepository
      *
      * @return Photo[]
      */
-    public function findByCommandeInterne(string $commandeInterne): array
+    public function findByInternalOrder(string $commandeInterne): array
     {
         return $this->createQueryBuilder('p')
             ->innerJoin('p.intervention', 'i')
             ->addSelect('i')
-            ->where('i.commandeInterne = :cmd')
+            ->where('i.internalOrder = :cmd')
             ->setParameter('cmd', $commandeInterne)
+            ->orderBy('p.createdAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * Find photos by format.
+     *
+     * @return Photo[]
+     */
+    public function findByFormat(string $format): array
+    {
+        return $this->createQueryBuilder('p')
+            ->leftJoin('p.intervention', 'i')
+            ->addSelect('i')
+            ->where('p.format = :format')
+            ->setParameter('format', $format)
             ->orderBy('p.createdAt', 'DESC')
             ->getQuery()
             ->getResult();

@@ -16,7 +16,7 @@ class InterventionsController extends AbstractController
 {
     use ApiResponseTrait;
 
-    #[Route('/interventions', name: 'api_interventions_index', methods: ['GET'])]
+    #[Route('/interventions', name: 'interventions_list', methods: ['GET'])]
     public function index(Request $request, InterventionRepository $interventionRepository): Response
     {
         try {
@@ -37,7 +37,7 @@ class InterventionsController extends AbstractController
                 return $this->apiError(
                     'NOT_FOUND',
                     'Intervention not found',
-                    ['criteria' => $criteria, 'hint' => 'Check passed query parameters'],
+                    ['filters' => $criteria, 'hint' => 'Check passed query parameters'],
                     Response::HTTP_NOT_FOUND,
                 );
             }
@@ -49,7 +49,7 @@ class InterventionsController extends AbstractController
             return $this->apiError(
                 'API_ERROR',
                 'An error occurred while retrieving the interventions list',
-                ['criteria' => $request->query->all(), 'hint' => 'Check passed query parameters'],
+                ['filters' => $request->query->all(), 'hint' => 'Check passed query parameters'],
                 Response::HTTP_INTERNAL_SERVER_ERROR
             );
         }
