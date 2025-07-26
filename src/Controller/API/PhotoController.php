@@ -4,64 +4,173 @@ declare(strict_types=1);
 
 namespace App\Controller\API;
 
-use App\Entity\Intervention;
 use App\Entity\Photo;
+use App\Repository\InterventionRepository;
 use App\Repository\PhotoRepository;
-use Doctrine\ORM\EntityManagerInterface;
+use App\Trait\ApiResponseTrait;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
+use Symfony\Component\Validator\Validator\ValidatorInterface;
 use Vich\UploaderBundle\Templating\Helper\UploaderHelper;
 
+#[Route('/api', name: 'api.')]
 class PhotoController extends AbstractController
 {
-    #[Route('/photos', name: 'photos.list', methods: ['GET'])]
-    public function index(): Response
-    {
-        return $this->json([]);
-    }   #[Route('api/photos', name: 'photos.list', methods: ['GET'])]
-    public function createPhoto(Request $request, PhotoRepository $photoRepository, UploaderHelper $helper): Response
-    {
-        $baseUrl = $request->server->get('SYMFONY_APPLICATION_DEFAULT_ROUTE_URL');
-        $photos = $photoRepository->findAllWithIntervention($helper, $baseUrl );
+    use ApiResponseTrait;
 
-        return $this->json([
-            'photos' => $photos,
-            'status' => 'success',
-        ], Response::HTTP_OK,
-        [],
-            [
-               "groups" =>'photos.list'
-            ]
-        );
+    #[Route('/photos', name: 'photos.list', methods: ['GET'])]
+    public function index(Request $request, PhotoRepository $photoRepository, UploaderHelper $helper): Response
+    {
+        try {
+            $baseUrl = $request->server->get('SYMFONY_APPLICATION_DEFAULT_ROUTE_URL');
+            $photos = $photoRepository->findAllWithUrl($helper, $baseUrl);
+
+            return $this->apiSuccessWithSerialization($photos, [
+                'count' => count($photos)
+            ], ['groups' => 'photos.list']);
+
+        } catch (\Exception $e) {
+            return $this->apiError(
+                'INTERNAL_ERROR',
+                'Failed to fetch photos',
+                [],
+                Response::HTTP_INTERNAL_SERVER_ERROR
+            );
+        }
     }
 
-    #[Route('/api/interventions/{id}/photos', name: 'photos.update', requirements: ['id' => Requirement::DIGITS], methods: ['POST'])]
-    public function upload(Request $request, Intervention $intervention, EntityManagerInterface $entityManager): Response
+    #[Route('/photos/{id}', name: 'photos.show', methods: ['GET'])]
+    public function show(int $id, PhotoRepository $repository, UploaderHelper $helper, Request $request): JsonResponse
     {
-        $photo = new Photo();
-        $photo->setIntervention($intervention);
-        $file = $request->files->get('photo');
-        $photo->setImageName($file->getClientOriginalName());
-        $photo->setImageFile($file);
+        try {
+            $baseUrl = $request->server->get('SYMFONY_APPLICATION_DEFAULT_ROUTE_URL');
+            $photo = $repository->findOneWithUrl(
+                $helper,
+                $baseUrl,
+                    $id
+            );
 
-        $photo->setFormat($file->getClientMimeType());
-        $photo->setCreatedAt(new \DateTime('now'));
-        $photo->setUpdatedAt(new \DateTimeImmutable('now'));
+            if (!$photo) {
+                return $this->apiError(
+                    'NOT_FOUND',
+                    'Photo not found',
+                    ['id' => $id],
+                    Response::HTTP_NOT_FOUND
+                );
+            }
 
-        $photo->setFilePath($file->getRealPath());
+            return $this->apiSuccessWithSerialization($photo, [
+            ], ['groups' => ['photos.show', 'interventions.show'] ]);
+        } catch (\Exception $e) {
+            return $this->apiError(
+                'INTERNAL_ERROR',
+                'Internal error',
+                [
+                    'message' => $e->getMessage(),
+                ],
+                Response::HTTP_INTERNAL_SERVER_ERROR,
+            );
+        }
+    }
 
-        $entityManager->persist($photo);
-        $entityManager->flush();
-        # Return success response
-    return $this->json(
-      $photo
-        , Response::HTTP_CREATED, [], [
-            'groups' => ['upload']
-        ]
-    );
+
+    #[Route('/interventions/{id}/photos', name: 'photos.create', requirements: ['id' => Requirement::DIGITS], methods: ['POST'])]
+    public function upload(
+        Request $request,
+        int $id,
+        InterventionRepository $interventionRepository,
+        PhotoRepository $photoRepository,
+        ValidatorInterface $validator
+    ): Response {
+        try {
+            // Check if intervention exists
+            $intervention = $interventionRepository->find($id);
+
+            if (!$intervention) {
+                return $this->apiError(
+                    'NOT_FOUND',
+                    'Intervention not found',
+                    ['intervention_id' => $id],
+                    Response::HTTP_NOT_FOUND
+                );
+            }
+
+            // Check file upload
+            $file = $request->files->get('photo');
+            if (!$file) {
+                return $this->apiError(
+                    'BAD_REQUEST',
+                    'No file uploaded',
+                    ['field' => 'file', 'message' => 'File is required'],
+                    Response::HTTP_BAD_REQUEST
+                );
+            }
+
+            // Validate file type
+            $allowedMimeTypes = ['image/jpeg', 'image/png'];
+            if (!in_array($file->getMimeType(), $allowedMimeTypes)) {
+                return $this->apiError(
+                    'VALIDATION_ERROR',
+                    'Invalid file type',
+                    [
+                        'field' => 'file',
+                        'message' => 'Only JPG and PNG files are allowed',
+                        'received' => $file->getMimeType()
+                    ],
+                    Response::HTTP_UNPROCESSABLE_ENTITY
+                );
+            }
+
+            // Create photo
+            $photo = new Photo();
+            $photo->setIntervention($intervention);
+            $photo->setImageName($file->getClientOriginalName());
+            $photo->setImageFile($file);
+            $photo->setFormat($file->getClientMimeType());
+            $photo->setCreatedAt(new \DateTime('now'));
+            $photo->setUpdatedAt(new \DateTimeImmutable('now'));
+            $photo->setFilePath($file->getRealPath());
+
+            // Validate entity
+            $errors = $validator->validate($photo);
+            if (count($errors) > 0) {
+                $details = [];
+                foreach ($errors as $error) {
+                    $details[] = [
+                        'field' => $error->getPropertyPath(),
+                        'message' => $error->getMessage()
+                    ];
+                }
+
+                return $this->apiError(
+                    'VALIDATION_ERROR',
+                    'Photo validation failed',
+                    $details,
+                    Response::HTTP_UNPROCESSABLE_ENTITY
+                );
+            }
+
+            $photoRepository->save($photo, true);
+
+            return $this->apiSuccessWithSerialization(
+                $photo,
+                [],
+                ['groups' => ['upload']],
+                Response::HTTP_CREATED
+            );
+
+        } catch (\Exception $e) {
+            return $this->apiError(
+                'INTERNAL_ERROR',
+                'Internal error',
+                ['message' => $e->getMessage()],
+                Response::HTTP_INTERNAL_SERVER_ERROR
+            );
+        }
     }
 
 

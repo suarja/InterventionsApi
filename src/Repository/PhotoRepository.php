@@ -24,7 +24,7 @@ class PhotoRepository extends ServiceEntityRepository
      * @param string $baseUrl
      * @return Photo[]
      */
-    public function findAllWithIntervention(UploaderHelper $helper, string $baseUrl): array
+    public function findAllWithUrl(UploaderHelper $helper, string $baseUrl): array
     {
       $photos=  $this->createQueryBuilder('p')
             ->leftJoin('p.intervention', 'i')
@@ -39,6 +39,22 @@ class PhotoRepository extends ServiceEntityRepository
         }
 
       return $photos;
+    }
+
+    /**
+     * Find a photo with their associated intervention eagerly loaded and Url
+     *
+     * @param UploaderHelper $helper
+     * @param string $baseUrl
+     * @return ?Photo
+     */
+    public function findOneWithUrl(UploaderHelper $helper, string $baseUrl, int $id): ?Photo
+    {
+      $photo= $this->find($id);
+      if ($photo){
+      $this->overrideFilePath($helper, $photo, $baseUrl);
+      }
+      return $photo;
     }
 
     /**
@@ -96,6 +112,38 @@ class PhotoRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+
+    /**
+     * Save a photo entity to the database
+     *
+     * @param Photo $photo The photo entity to save
+     * @param bool $flush Whether to flush changes immediately
+     * @return void
+     */
+    public function save(Photo $photo, bool $flush = false): void
+    {
+        $this->getEntityManager()->persist($photo);
+
+        if ($flush) {
+            $this->getEntityManager()->flush();
+        }
+    }
+
+    /**
+     * Remove a photo entity from the database
+     *
+     * @param Photo $photo The photo entity to remove
+     * @param bool $flush Whether to flush changes immediately
+     * @return void
+     */
+    public function remove(Photo $photo, bool $flush = false): void
+    {
+        $this->getEntityManager()->remove($photo);
+
+        if ($flush) {
+            $this->getEntityManager()->flush();
+        }
+    }
 
     /**
      * Overrides the `filePath` of a database `retrieved` entity with the serving url
