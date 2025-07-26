@@ -25,6 +25,9 @@ class PhotoController extends AbstractController
     #[Route('/photos', name: 'photos.list', methods: ['GET'])]
     public function index(Request $request, PhotoRepository $photoRepository, UploaderHelper $helper): Response
     {
+        $page = $request->query->getInt('page', 1);
+        $limit = $request->query->getInt('limit', 20);
+        $offset = ($page - 1) * $limit;
         try {
             $baseUrl = $request->server->get('SYMFONY_APPLICATION_DEFAULT_ROUTE_URL');
 
@@ -33,26 +36,27 @@ class PhotoController extends AbstractController
             $internalOrder = $request->query->get('internal_order');
             $format = $request->query->get('format');
 
+            // Get total count and paginated results based on filters
             if ($serviceReference) {
-                $photos = $photoRepository->findByServiceReference($serviceReference);
-                foreach ($photos as $photo) {
-                    $photoRepository->overrideFilePath($helper, $photo, $baseUrl);
-                }
+                $total = $photoRepository->countByServiceReference($serviceReference);
+                $photos = $photoRepository->findByServiceReference($serviceReference, $limit, $offset);
             } elseif ($internalOrder) {
-                $photos = $photoRepository->findByInternalOrder($internalOrder);
-                foreach ($photos as $photo) {
-                    $photoRepository->overrideFilePath($helper, $photo, $baseUrl);
-                }
+                $total = $photoRepository->countByInternalOrder($internalOrder);
+                $photos = $photoRepository->findByInternalOrder($internalOrder, $limit, $offset);
             } elseif ($format) {
-                $photos = $photoRepository->findByFormat($format);
-                foreach ($photos as $photo) {
-                    $photoRepository->overrideFilePath($helper, $photo, $baseUrl);
-                }
+                $total = $photoRepository->countByFormat($format);
+                $photos = $photoRepository->findByFormat($format, $limit, $offset);
             } else {
-                $photos = $photoRepository->findAllWithUrl($helper, $baseUrl);
+                $total = $photoRepository->count([]);
+                $photos = $photoRepository->findAllPaginated($limit, $offset);
             }
 
-            if (empty($photos)) {
+            // Apply URL override to paginated results
+            foreach ($photos as $photo) {
+                $photoRepository->overrideFilePath($helper, $photo, $baseUrl);
+            }
+
+            if (empty($photos) && 1 === $page) {
                 return $this->apiError(
                     'NOT_FOUND',
                     'Photos not found',
@@ -66,6 +70,10 @@ class PhotoController extends AbstractController
 
             return $this->apiSuccessWithSerialization($photos, [
                 'count' => count($photos),
+                'total' => $total,
+                'page' => $page,
+                'limit' => $limit,
+                'pages' => ceil($total / $limit),
                 'filters' => array_filter([
                     'service_reference' => $serviceReference,
                     'internal_order' => $internalOrder,

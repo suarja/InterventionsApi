@@ -70,54 +70,133 @@ class PhotoRepository extends ServiceEntityRepository
     }
 
     /**
-     * Find photos by reference prestation.
+     * Find all photos paginated.
      *
      * @return Photo[]
      */
-    public function findByServiceReference(string $referencePrestation): array
-    {
-        return $this->createQueryBuilder('p')
-            ->innerJoin('p.intervention', 'i')
-            ->addSelect('i')
-            ->where('i.serviceReference = :ref')
-            ->setParameter('ref', $referencePrestation)
-            ->orderBy('p.createdAt', 'DESC')
-            ->getQuery()
-            ->getResult();
-    }
-
-    /**
-     * Find photos by commande interne.
-     *
-     * @return Photo[]
-     */
-    public function findByInternalOrder(string $commandeInterne): array
-    {
-        return $this->createQueryBuilder('p')
-            ->innerJoin('p.intervention', 'i')
-            ->addSelect('i')
-            ->where('i.internalOrder = :cmd')
-            ->setParameter('cmd', $commandeInterne)
-            ->orderBy('p.createdAt', 'DESC')
-            ->getQuery()
-            ->getResult();
-    }
-
-    /**
-     * Find photos by format.
-     *
-     * @return Photo[]
-     */
-    public function findByFormat(string $format): array
+    public function findAllPaginated(int $limit, int $offset): array
     {
         return $this->createQueryBuilder('p')
             ->leftJoin('p.intervention', 'i')
             ->addSelect('i')
-            ->where('p.format = :format')
-            ->setParameter('format', $format)
             ->orderBy('p.createdAt', 'DESC')
+            ->setMaxResults($limit)
+            ->setFirstResult($offset)
             ->getQuery()
             ->getResult();
+    }
+
+    /**
+     * Find photos by reference prestation with pagination.
+     *
+     * @return Photo[]
+     */
+    public function findByServiceReference(string $referencePrestation, ?int $limit = null, ?int $offset = null): array
+    {
+        $qb = $this->createQueryBuilder('p')
+            ->innerJoin('p.intervention', 'i')
+            ->addSelect('i')
+            ->where('i.serviceReference = :ref')
+            ->setParameter('ref', $referencePrestation)
+            ->orderBy('p.createdAt', 'DESC');
+
+        if (null !== $limit) {
+            $qb->setMaxResults($limit);
+        }
+        if (null !== $offset) {
+            $qb->setFirstResult($offset);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * Count photos by service reference.
+     */
+    public function countByServiceReference(string $referencePrestation): int
+    {
+        return (int) $this->createQueryBuilder('p')
+            ->select('COUNT(p.id)')
+            ->innerJoin('p.intervention', 'i')
+            ->where('i.serviceReference = :ref')
+            ->setParameter('ref', $referencePrestation)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * Find photos by commande interne with pagination.
+     *
+     * @return Photo[]
+     */
+    public function findByInternalOrder(string $commandeInterne, ?int $limit = null, ?int $offset = null): array
+    {
+        $qb = $this->createQueryBuilder('p')
+            ->innerJoin('p.intervention', 'i')
+            ->addSelect('i')
+            ->where('i.internalOrder = :cmd')
+            ->setParameter('cmd', $commandeInterne)
+            ->orderBy('p.createdAt', 'DESC');
+
+        if (null !== $limit) {
+            $qb->setMaxResults($limit);
+        }
+        if (null !== $offset) {
+            $qb->setFirstResult($offset);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * Count photos by internal order.
+     */
+    public function countByInternalOrder(string $commandeInterne): int
+    {
+        return (int) $this->createQueryBuilder('p')
+            ->select('COUNT(p.id)')
+            ->innerJoin('p.intervention', 'i')
+            ->where('i.internalOrder = :cmd')
+            ->setParameter('cmd', $commandeInterne)
+            ->getQuery()
+            ->getSingleScalarResult();
+    }
+
+    /**
+     * Find photos by format with pagination.
+     *
+     * @return Photo[]
+     */
+    public function findByFormat(string $format, ?int $limit = null, ?int $offset = null): array
+    {
+        $qb = $this->createQueryBuilder('p')
+            ->leftJoin('p.intervention', 'i')
+            ->addSelect('i')
+            ->where('p.format = :format')
+            ->setParameter('format', $format)
+            ->orderBy('p.createdAt', 'DESC');
+
+        if (null !== $limit) {
+            $qb->setMaxResults($limit);
+        }
+        if (null !== $offset) {
+            $qb->setFirstResult($offset);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
+
+    /**
+     * Count photos by format.
+     */
+    public function countByFormat(string $format): int
+    {
+        return (int) $this->createQueryBuilder('p')
+            ->select('COUNT(p.id)')
+            ->where('p.format = :format')
+            ->setParameter('format', $format)
+            ->getQuery()
+            ->getSingleScalarResult();
     }
 
     /**

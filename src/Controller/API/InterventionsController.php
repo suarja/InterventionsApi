@@ -19,6 +19,9 @@ class InterventionsController extends AbstractController
     #[Route('/interventions', name: 'interventions_list', methods: ['GET'])]
     public function index(Request $request, InterventionRepository $interventionRepository): Response
     {
+        $page = $request->query->getInt('page', 1);
+        $limit = $request->query->getInt('limit', 20);
+        $offset = ($page - 1) * $limit;
         try {
             $criteria = [];
 
@@ -31,7 +34,8 @@ class InterventionsController extends AbstractController
                 $criteria['internalOrder'] = $order;
             }
 
-            $interventions = $interventionRepository->findBy($criteria, ['createdAt' => 'DESC']);
+            $interventions = $interventionRepository->findBy($criteria, ['createdAt' => 'DESC'], $limit, $offset);
+            $total = $interventionRepository->count([]);
 
             if (!$interventions) {
                 return $this->apiError(
@@ -44,6 +48,10 @@ class InterventionsController extends AbstractController
 
             return $this->apiSuccessWithSerialization($interventions, [
                 'count' => count($interventions),
+                'total' => $total,
+                'page' => $page,
+                'limit' => $limit,
+                'pages' => ceil($total / $limit),
             ], ['groups' => ['interventions.index']], Response::HTTP_OK);
         } catch (\Exception $e) {
             return $this->apiError(
