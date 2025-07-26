@@ -197,3 +197,6 @@ DELETE /api/photos/1
 - `php bin/console doctrine:migrations:migrate --env=test`
 - `php bin/console doctrine:fixtures:load --env=test`
 
+**Serialization**
+- `composer require serializer` -> handling json
+
