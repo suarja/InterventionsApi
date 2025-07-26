@@ -189,3 +189,11 @@ DELETE /api/photos/1
 [Testing](https://symfony.com/doc/current/testing.html)
 - `composer require --dev symfony/test-pack` -> testing
 - `php bin/phpunit` 
+
+[Data Fixtures](https://symfony.com/bundles/DoctrineFixturesBundle/current/index.html)
+- composer require --dev orm-fixtures` -> bundle for mocking data
+- `.env.test` + DATABASE_URL="mysql://root:root@127.0.0.1:3306/intervention_api_test?serverVersion=9.3.0&charset=utf8mb4"
+- `php bin/console doctrine:database:create --env=test`
+- `php bin/console doctrine:migrations:migrate --env=test`
+- `php bin/console doctrine:fixtures:load --env=test`
+
