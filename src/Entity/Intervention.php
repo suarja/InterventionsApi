@@ -34,6 +34,9 @@ class Intervention
     #[ORM\OneToMany(targetEntity: Photo::class, mappedBy: 'intervention', orphanRemoval: true)]
     private Collection $photos;
 
+    #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
+    private ?\DateTime $interventionDate = null;
+
     public function __construct()
     {
         $this->photos = new ArrayCollection();
@@ -118,6 +121,18 @@ class Intervention
                 $photo->setIntervention(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getInterventionDate(): ?\DateTime
+    {
+        return $this->interventionDate;
+    }
+
+    public function setInterventionDate(?\DateTime $interventionDate): static
+    {
+        $this->interventionDate = $interventionDate;
 
         return $this;
     }
