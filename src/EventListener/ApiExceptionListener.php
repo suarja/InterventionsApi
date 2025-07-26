@@ -2,12 +2,11 @@
 
 namespace App\EventListener;
 
-use DateTime;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpKernel\Event\ExceptionEvent;
+use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 class ApiExceptionListener
 {
@@ -31,19 +30,19 @@ class ApiExceptionListener
             'data' => null,
             'meta' => [
                 'success' => false,
-                'timestamp' => (new DateTime())->format(DateTime::ATOM)
+                'timestamp' => (new \DateTime())->format(\DateTime::ATOM),
             ],
             'error' => [
                 'code' => $this->getErrorCode($exception),
                 'message' => $this->getErrorMessage($exception),
-                'details' => []
-            ]
+                'details' => [],
+            ],
         ];
 
         $statusCode = $this->getStatusCode($exception);
 
         return new JsonResponse($data, $statusCode, [
-            'X-API-Documentation' => '/api/docs'
+            'X-API-Documentation' => '/api/docs',
         ]);
     }
 
@@ -53,7 +52,7 @@ class ApiExceptionListener
             $exception instanceof NotFoundHttpException => 'NOT_FOUND',
             $exception instanceof AccessDeniedHttpException => 'FORBIDDEN',
             $exception instanceof HttpException => 'BAD_REQUEST',
-            default => 'INTERNAL_ERROR'
+            default => 'INTERNAL_ERROR',
         };
     }
 
@@ -63,7 +62,7 @@ class ApiExceptionListener
             $exception instanceof NotFoundHttpException => 'Resource not found',
             $exception instanceof AccessDeniedHttpException => 'Access denied',
             $exception instanceof HttpException => $exception->getMessage(),
-            default => 'An unexpected error occurred'
+            default => 'An unexpected error occurred',
         };
     }
 
@@ -71,7 +70,7 @@ class ApiExceptionListener
     {
         return match (true) {
             $exception instanceof HttpException => $exception->getStatusCode(),
-            default => 500
+            default => 500,
         };
     }
 }

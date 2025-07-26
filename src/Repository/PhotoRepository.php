@@ -18,49 +18,43 @@ class PhotoRepository extends ServiceEntityRepository
     }
 
     /**
-     * Find all photos with their associated intervention eagerly loaded
+     * Find all photos with their associated intervention eagerly loaded.
      *
-     * @param UploaderHelper $helper
-     * @param string $baseUrl
      * @return Photo[]
      */
     public function findAllWithUrl(UploaderHelper $helper, string $baseUrl): array
     {
-      $photos=  $this->createQueryBuilder('p')
-            ->leftJoin('p.intervention', 'i')
-            ->addSelect('i')
-            ->orderBy('p.createdAt', 'DESC')
-            ->getQuery()
-            ->getResult();
+        $photos = $this->createQueryBuilder('p')
+              ->leftJoin('p.intervention', 'i')
+              ->addSelect('i')
+              ->orderBy('p.createdAt', 'DESC')
+              ->getQuery()
+              ->getResult();
 
-        for ($i = 0; $i < count($photos); $i++) {
-            # Override the filePath with the right URL
+        for ($i = 0; $i < count($photos); ++$i) {
+            // Override the filePath with the right URL
             $this->overrideFilePath($helper, $photos[$i], $baseUrl);
         }
 
-      return $photos;
+        return $photos;
     }
 
     /**
-     * Find a photo with their associated intervention eagerly loaded and Url
-     *
-     * @param UploaderHelper $helper
-     * @param string $baseUrl
-     * @return ?Photo
+     * Find a photo with their associated intervention eagerly loaded and Url.
      */
     public function findOneWithUrl(UploaderHelper $helper, string $baseUrl, int $id): ?Photo
     {
-      $photo= $this->find($id);
-      if ($photo){
-      $this->overrideFilePath($helper, $photo, $baseUrl);
-      }
-      return $photo;
+        $photo = $this->find($id);
+        if ($photo) {
+            $this->overrideFilePath($helper, $photo, $baseUrl);
+        }
+
+        return $photo;
     }
 
     /**
-     * Find photos by intervention with the intervention eagerly loaded
+     * Find photos by intervention with the intervention eagerly loaded.
      *
-     * @param int $interventionId
      * @return Photo[]
      */
     public function findByInterventionWithIntervention(int $interventionId): array
@@ -75,11 +69,9 @@ class PhotoRepository extends ServiceEntityRepository
             ->getResult();
     }
 
-
     /**
-     * Find photos by reference prestation
+     * Find photos by reference prestation.
      *
-     * @param string $referencePrestation
      * @return Photo[]
      */
     public function findByReferencePrestation(string $referencePrestation): array
@@ -95,9 +87,8 @@ class PhotoRepository extends ServiceEntityRepository
     }
 
     /**
-     * Find photos by commande interne
+     * Find photos by commande interne.
      *
-     * @param string $commandeInterne
      * @return Photo[]
      */
     public function findByCommandeInterne(string $commandeInterne): array
@@ -112,13 +103,11 @@ class PhotoRepository extends ServiceEntityRepository
             ->getResult();
     }
 
-
     /**
-     * Save a photo entity to the database
+     * Save a photo entity to the database.
      *
      * @param Photo $photo The photo entity to save
-     * @param bool $flush Whether to flush changes immediately
-     * @return void
+     * @param bool  $flush Whether to flush changes immediately
      */
     public function save(Photo $photo, bool $flush = false): void
     {
@@ -130,11 +119,10 @@ class PhotoRepository extends ServiceEntityRepository
     }
 
     /**
-     * Remove a photo entity from the database
+     * Remove a photo entity from the database.
      *
      * @param Photo $photo The photo entity to remove
-     * @param bool $flush Whether to flush changes immediately
-     * @return void
+     * @param bool  $flush Whether to flush changes immediately
      */
     public function remove(Photo $photo, bool $flush = false): void
     {
@@ -146,22 +134,19 @@ class PhotoRepository extends ServiceEntityRepository
     }
 
     /**
-     * Overrides the `filePath` of a database `retrieved` entity with the serving url
+     * Overrides the `filePath` of a database `retrieved` entity with the serving url.
      *
-     * @param UploaderHelper $helper
-     * @param Photo $photo
-     * @param string $baseUrl
      * @return Photo
      */
-    public function overrideFilePath( UploaderHelper $helper, Photo $photo, string $baseUrl)
+    public function overrideFilePath(UploaderHelper $helper, Photo $photo, string $baseUrl)
     {
         $path = $helper->asset($photo, 'imageFile');
-        # Remove the last character from the baseUrl
+        // Remove the last character from the baseUrl
         $baseUrlArr = str_split($baseUrl);
         $baseUrlArr = array_splice($baseUrlArr, 0, count($baseUrlArr) - 1);
-        $baseUrl = implode( $baseUrlArr);
-        $photo->setFilePath($baseUrl . $path);
+        $baseUrl = implode($baseUrlArr);
+        $photo->setFilePath($baseUrl.$path);
+
         return $photo;
     }
-
 }

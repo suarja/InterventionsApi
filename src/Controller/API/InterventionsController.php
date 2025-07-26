@@ -15,6 +15,7 @@ class InterventionsController extends AbstractController
     public function index(InterventionRepository $interventionRepository): Response
     {
         $interventions = $interventionRepository->findAll();
+
         return $this->json($interventions, Response::HTTP_OK, [], ['groups' => ['interventions.index']]);
-        }
+    }
 }

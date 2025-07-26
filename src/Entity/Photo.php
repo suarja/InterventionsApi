@@ -32,7 +32,7 @@ class Photo
     private ?File $imageFile = null;
 
     #[ORM\Column]
-    #[Groups([ 'photos.show'])]
+    #[Groups(['photos.show'])]
     private ?int $fileSize = null;
 
     #[ORM\Column(nullable: true)]

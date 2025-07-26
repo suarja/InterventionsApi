@@ -30,9 +30,8 @@ class PhotoController extends AbstractController
             $photos = $photoRepository->findAllWithUrl($helper, $baseUrl);
 
             return $this->apiSuccessWithSerialization($photos, [
-                'count' => count($photos)
+                'count' => count($photos),
             ], ['groups' => 'photos.list']);
-
         } catch (\Exception $e) {
             return $this->apiError(
                 'INTERNAL_ERROR',
@@ -51,7 +50,7 @@ class PhotoController extends AbstractController
             $photo = $repository->findOneWithUrl(
                 $helper,
                 $baseUrl,
-                    $id
+                $id
             );
 
             if (!$photo) {
@@ -64,7 +63,7 @@ class PhotoController extends AbstractController
             }
 
             return $this->apiSuccessWithSerialization($photo, [
-            ], ['groups' => ['photos.show', 'interventions.show'] ]);
+            ], ['groups' => ['photos.show', 'interventions.show']]);
         } catch (\Exception $e) {
             return $this->apiError(
                 'INTERNAL_ERROR',
@@ -77,14 +76,13 @@ class PhotoController extends AbstractController
         }
     }
 
-
     #[Route('/interventions/{id}/photos', name: 'photos.create', requirements: ['id' => Requirement::DIGITS], methods: ['POST'])]
     public function upload(
         Request $request,
         int $id,
         InterventionRepository $interventionRepository,
         PhotoRepository $photoRepository,
-        ValidatorInterface $validator
+        ValidatorInterface $validator,
     ): Response {
         try {
             // Check if intervention exists
@@ -119,7 +117,7 @@ class PhotoController extends AbstractController
                     [
                         'field' => 'file',
                         'message' => 'Only JPG and PNG files are allowed',
-                        'received' => $file->getMimeType()
+                        'received' => $file->getMimeType(),
                     ],
                     Response::HTTP_UNPROCESSABLE_ENTITY
                 );
@@ -142,7 +140,7 @@ class PhotoController extends AbstractController
                 foreach ($errors as $error) {
                     $details[] = [
                         'field' => $error->getPropertyPath(),
-                        'message' => $error->getMessage()
+                        'message' => $error->getMessage(),
                     ];
                 }
 
@@ -162,7 +160,6 @@ class PhotoController extends AbstractController
                 ['groups' => ['upload']],
                 Response::HTTP_CREATED
             );
-
         } catch (\Exception $e) {
             return $this->apiError(
                 'INTERNAL_ERROR',
@@ -172,6 +169,4 @@ class PhotoController extends AbstractController
             );
         }
     }
-
-
 }

@@ -8,50 +8,48 @@ use Symfony\Component\HttpFoundation\Response;
 trait ApiResponseTrait
 {
     /**
-     * Create a successful API response with standardized format
+     * Create a successful API response with standardized format.
      *
-     * @param mixed $data The data to include in the response
-     * @param array $meta Additional metadata to include
-     * @param int $status HTTP status code
-     * @return JsonResponse
+     * @param mixed $data   The data to include in the response
+     * @param array $meta   Additional metadata to include
+     * @param int   $status HTTP status code
      */
     protected function apiSuccess(
-        mixed $data = null, 
-        array $meta = [], 
-        int $status = Response::HTTP_OK
+        mixed $data = null,
+        array $meta = [],
+        int $status = Response::HTTP_OK,
     ): JsonResponse {
         $response = [
             'data' => $data,
             'meta' => array_merge([
                 'success' => true,
-                'timestamp' => (new \DateTime())->format(\DateTime::ATOM)
-            ], $meta)
+                'timestamp' => (new \DateTime())->format(\DateTime::ATOM),
+            ], $meta),
         ];
 
         return new JsonResponse($response, $status);
     }
 
     /**
-     * Create a successful API response with Symfony serialization context
+     * Create a successful API response with Symfony serialization context.
      *
-     * @param mixed $data The data to serialize and include in the response
-     * @param array $meta Additional metadata to include
+     * @param mixed $data    The data to serialize and include in the response
+     * @param array $meta    Additional metadata to include
      * @param array $context Serialization context (e.g., groups, attributes)
-     * @param int $status HTTP status code
-     * @return JsonResponse
+     * @param int   $status  HTTP status code
      */
     protected function apiSuccessWithSerialization(
-        mixed $data = null, 
-        array $meta = [], 
-        array $context = [], 
-        int $status = Response::HTTP_OK
+        mixed $data = null,
+        array $meta = [],
+        array $context = [],
+        int $status = Response::HTTP_OK,
     ): JsonResponse {
         $responseData = [
             'data' => $data,
             'meta' => array_merge([
                 'success' => true,
-                'timestamp' => (new \DateTime())->format(\DateTime::ATOM)
-            ], $meta)
+                'timestamp' => (new \DateTime())->format(\DateTime::ATOM),
+            ], $meta),
         ];
 
         // Use Symfony's json() method which handles serialization context
@@ -59,31 +57,30 @@ trait ApiResponseTrait
     }
 
     /**
-     * Create an error API response with standardized format
+     * Create an error API response with standardized format.
      *
-     * @param string $code Error code for client identification
+     * @param string $code    Error code for client identification
      * @param string $message Human-readable error message
-     * @param array $details Additional error details or validation errors
-     * @param int $status HTTP status code
-     * @return JsonResponse
+     * @param array  $details Additional error details or validation errors
+     * @param int    $status  HTTP status code
      */
     protected function apiError(
-        string $code, 
-        string $message, 
-        array $details = [], 
-        int $status = Response::HTTP_BAD_REQUEST
+        string $code,
+        string $message,
+        array $details = [],
+        int $status = Response::HTTP_BAD_REQUEST,
     ): JsonResponse {
         $response = [
             'data' => null,
             'meta' => [
                 'success' => false,
-                'timestamp' => (new \DateTime())->format(\DateTime::ATOM)
+                'timestamp' => (new \DateTime())->format(\DateTime::ATOM),
             ],
             'error' => [
                 'code' => $code,
                 'message' => $message,
-                'details' => $details
-            ]
+                'details' => $details,
+            ],
         ];
 
         return new JsonResponse($response, $status);
