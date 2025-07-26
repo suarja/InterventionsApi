@@ -15,22 +15,23 @@ class Intervention
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    #[Groups("interventions.index")]
+    #[Groups(["interventions.index", "photos.list"])]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
-    #[Groups("interventions.index")]
+    #[Groups(["interventions.index", "photos.list"])]
     private ?string $serviceReference = null;
 
     #[ORM\Column(length: 255)]
-    #[Groups("interventions.index")]
+    #[Groups(["interventions.index", "photos.list"])]
     private ?string $internalOrder = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
-    #[Groups("interventions.index")]
+    #[Groups(["interventions.index", "photos.list"])]
     private ?\DateTime $createdAt = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
+    #[Groups(["interventions.index"])]
     private ?string $description = null;
 
     /**
@@ -40,6 +41,7 @@ class Intervention
     private Collection $photos;
 
     #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
+    #[Groups(["interventions.index", "photos.list"])]
     private ?\DateTime $interventionDate = null;
 
     public function __construct()

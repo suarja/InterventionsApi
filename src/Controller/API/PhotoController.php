@@ -6,6 +6,7 @@ namespace App\Controller\API;
 
 use App\Entity\Intervention;
 use App\Entity\Photo;
+use App\Repository\PhotoRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -20,10 +21,21 @@ class PhotoController extends AbstractController
     public function index(): Response
     {
         return $this->json([]);
-    }   #[Route('/photos', name: 'photos.list', methods: ['POST'])]
-    public function createPhoto(): Response
+    }   #[Route('api/photos', name: 'photos.list', methods: ['GET'])]
+    public function createPhoto(Request $request, PhotoRepository $photoRepository, UploaderHelper $helper): Response
     {
-        return $this->json([]);
+        $baseUrl = $request->server->get('SYMFONY_APPLICATION_DEFAULT_ROUTE_URL');
+        $photos = $photoRepository->findAllWithIntervention($helper, $baseUrl );
+
+        return $this->json([
+            'photos' => $photos,
+            'status' => 'success',
+        ], Response::HTTP_OK,
+        [],
+            [
+               "groups" =>'photos.list'
+            ]
+        );
     }
 
     #[Route('/api/interventions/{id}/photos', name: 'photos.update', requirements: ['id' => Requirement::DIGITS], methods: ['POST'])]

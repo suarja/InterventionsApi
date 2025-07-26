@@ -5,6 +5,7 @@ namespace App\Repository;
 use App\Entity\Photo;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
+use Vich\UploaderBundle\Templating\Helper\UploaderHelper;
 
 /**
  * @extends ServiceEntityRepository<Photo>
@@ -16,28 +17,103 @@ class PhotoRepository extends ServiceEntityRepository
         parent::__construct($registry, Photo::class);
     }
 
-    //    /**
-    //     * @return Photo[] Returns an array of Photo objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('p')
-    //            ->andWhere('p.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('p.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
+    /**
+     * Find all photos with their associated intervention eagerly loaded
+     *
+     * @param UploaderHelper $helper
+     * @param string $baseUrl
+     * @return Photo[]
+     */
+    public function findAllWithIntervention(UploaderHelper $helper, string $baseUrl): array
+    {
+      $photos=  $this->createQueryBuilder('p')
+            ->leftJoin('p.intervention', 'i')
+            ->addSelect('i')
+            ->orderBy('p.createdAt', 'DESC')
+            ->getQuery()
+            ->getResult();
 
-    //    public function findOneBySomeField($value): ?Photo
-    //    {
-    //        return $this->createQueryBuilder('p')
-    //            ->andWhere('p.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
+        for ($i = 0; $i < count($photos); $i++) {
+            # Override the filePath with the right URL
+            $this->overrideFilePath($helper, $photos[$i], $baseUrl);
+        }
+
+      return $photos;
+    }
+
+    /**
+     * Find photos by intervention with the intervention eagerly loaded
+     *
+     * @param int $interventionId
+     * @return Photo[]
+     */
+    public function findByInterventionWithIntervention(int $interventionId): array
+    {
+        return $this->createQueryBuilder('p')
+            ->innerJoin('p.intervention', 'i')
+            ->addSelect('i')
+            ->where('i.id = :interventionId')
+            ->setParameter('interventionId', $interventionId)
+            ->orderBy('p.createdAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
+
+    /**
+     * Find photos by reference prestation
+     *
+     * @param string $referencePrestation
+     * @return Photo[]
+     */
+    public function findByReferencePrestation(string $referencePrestation): array
+    {
+        return $this->createQueryBuilder('p')
+            ->innerJoin('p.intervention', 'i')
+            ->addSelect('i')
+            ->where('i.referencePrestation = :ref')
+            ->setParameter('ref', $referencePrestation)
+            ->orderBy('p.createdAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * Find photos by commande interne
+     *
+     * @param string $commandeInterne
+     * @return Photo[]
+     */
+    public function findByCommandeInterne(string $commandeInterne): array
+    {
+        return $this->createQueryBuilder('p')
+            ->innerJoin('p.intervention', 'i')
+            ->addSelect('i')
+            ->where('i.commandeInterne = :cmd')
+            ->setParameter('cmd', $commandeInterne)
+            ->orderBy('p.createdAt', 'DESC')
+            ->getQuery()
+            ->getResult();
+    }
+
+
+    /**
+     * Overrides the `filePath` of a database `retrieved` entity with the serving url
+     *
+     * @param UploaderHelper $helper
+     * @param Photo $photo
+     * @param string $baseUrl
+     * @return Photo
+     */
+    public function overrideFilePath( UploaderHelper $helper, Photo $photo, string $baseUrl)
+    {
+        $path = $helper->asset($photo, 'imageFile');
+        # Remove the last character from the baseUrl
+        $baseUrlArr = str_split($baseUrl);
+        $baseUrlArr = array_splice($baseUrlArr, 0, count($baseUrlArr) - 1);
+        $baseUrl = implode( $baseUrlArr);
+        $photo->setFilePath($baseUrl . $path);
+        return $photo;
+    }
+
 }

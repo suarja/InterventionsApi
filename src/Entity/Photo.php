@@ -17,35 +17,40 @@ class Photo
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    #[Groups(['upload'])]
+    #[Groups(['upload',  'photos.list'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups(['photos.list'])]
     private ?string $filePath = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups(['photos.list'])]
     private ?string $format = null;
 
     #[Vich\UploadableField(mapping: 'photos', fileNameProperty: 'imageName', size: 'fileSize')]
     private ?File $imageFile = null;
 
     #[ORM\Column]
+
     private ?int $fileSize = null;
 
     #[ORM\Column(nullable: true)]
-    #[Groups(['upload'])]
+    #[Groups(['upload', 'photos.list'])]
+
     private ?array $metadata = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
-    #[Groups(['upload'])]
+    #[Groups(['upload', 'photos.list'])]
     private ?\DateTime $createdAt = null;
 
     #[ORM\ManyToOne(inversedBy: 'photos')]
     #[ORM\JoinColumn(nullable: false)]
+    #[Groups(['photos.list'])]
     private ?Intervention $intervention = null;
 
     #[ORM\Column(length: 255)]
-    #[Groups(['upload'])]
+    #[Groups(['upload', 'photos.list'])]
     private ?string $imageName = null;
 
     #[ORM\Column]
