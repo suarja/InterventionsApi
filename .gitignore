@@ -11,3 +11,8 @@
 
 .claude
 CLAUDE.md
+
+###> phpunit/phpunit ###
+/phpunit.xml
+/.phpunit.cache/
+###< phpunit/phpunit ###
