@@ -179,6 +179,7 @@ DELETE /api/photos/1
 - `composer require symfony/orm-pack` -> ORM 
 - `composer require --dev symfony/maker-bundle` -> helper for data types
   - mysql avec un db setup en local et un [adminer](https://www.adminer.org/en/) pour la gestion 
+    - télécharger la version voulue et ajouter à /public -> visiter ensuite 127.0.0.1:8000/adminer.php (nom donné au fichier)
   - DATABASE_URL="mysql://root:PASSWORD@127.0.0.1:3306/main?serverVersion=9.3.0&charset=utf8mb4"
   -  `php bin/console doctrine:database:create` -> create db
 
