@@ -40,7 +40,7 @@ This API provides comprehensive management of photos associated with FTTH (Fiber
 
 ```bash
 # Clone the repository
-git clone <repository-url>
+git clone https://github.com/suarja/InterventionsApi.git
 cd InterventionsApi
 
 # Install dependencies
