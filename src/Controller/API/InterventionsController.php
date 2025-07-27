@@ -149,6 +149,16 @@ class InterventionsController extends AbstractController
                     Response::HTTP_UNPROCESSABLE_ENTITY
                 );
             }
+            // Check that the intervention does not exist already
+            $existingIntervention = $interventionRepository->findOneBy(['serviceReference' => $intervention->getServiceReference()]);
+            if ($existingIntervention) {
+                return $this->apiError(
+                    'INTERNAL_ERROR',
+                    'Intervention already exists',
+                    ['interventionId' => $existingIntervention->getId()],
+                    Response::HTTP_UNPROCESSABLE_ENTITY
+                );
+            }
 
             $interventionRepository->save($intervention, true);
 
