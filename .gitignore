@@ -12,7 +12,7 @@
 
 .claude
 CLAUDE.md
-docs
+
 public/images/photos
 ###> phpunit/phpunit ###
 /phpunit.xml
