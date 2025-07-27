@@ -306,18 +306,19 @@ curl -X POST http://localhost:8000/api/interventions \
 ### Step 3: Upload Photos to Intervention
 ```bash
 # Upload a photo to the intervention
+# Note: Create test images first - see tests/fixtures/images/README.md
 curl -X POST http://localhost:8000/api/interventions/1/photos \
   -H "Authorization: Bearer $API_TOKEN" \
-  -F "photo=@/path/to/installation-photo.jpg"
+  -F "photo=@tests/fixtures/images/sample-photo.jpg"
 
 # Upload multiple photos for documentation
 curl -X POST http://localhost:8000/api/interventions/1/photos \
   -H "Authorization: Bearer $API_TOKEN" \
-  -F "photo=@/path/to/equipment-photo.jpg"
+  -F "photo=@tests/fixtures/images/sample-photo.jpg"
 
 curl -X POST http://localhost:8000/api/interventions/1/photos \
   -H "Authorization: Bearer $API_TOKEN" \
-  -F "photo=@/path/to/final-setup.png"
+  -F "photo=@tests/fixtures/images/sample-photo.png"
 ```
 
 ### Step 4: Retrieve and Browse Data

@@ -27,6 +27,8 @@ This API provides comprehensive management of photos associated with FTTH (Fiber
 
 ## 🚀 Quick Start
 
+> **📖 For evaluators**: See [**Quick Test Guide**](docs/quick-test-guide.md) for a streamlined 5-minute setup process
+
 ### Prerequisites
 
 - PHP 8.2+
@@ -52,7 +54,7 @@ cp .env .env.local
 php bin/console doctrine:database:create
 php bin/console doctrine:migrations:migrate
 
-# Load sample data (optional)
+# Load sample data (includes test users and photos)
 php bin/console doctrine:fixtures:load
 
 # Start the server
@@ -60,10 +62,12 @@ symfony server:start
 # or: php -S localhost:8000 -t public
 ```
 
+> **💡 Detailed setup**: For complete development setup with all tools and configurations, see [**Step-by-Step Development Guide**](docs/step-by-step-development-guide.md)
+
 ### First API Call
 
 ```bash
-# Generate an API token (see Security section)
+# Generate an API token (command available after fixtures)
 php bin/console app:user:generate-token api@example.com
 
 # Test the API
@@ -71,9 +75,13 @@ curl -H "Authorization: Bearer YOUR_TOKEN" \
      http://localhost:8000/api/interventions
 ```
 
+> **🔐 Security details**: For complete authentication setup and token management, see [**Security Implementation Guide**](docs/security-step-by-step.md)
+
 ---
 
 ## 📡 API Endpoints
+
+> **📋 Complete API guide**: See [**API Endpoints & Usage Guide**](docs/api-endpoints-conventions.md) for detailed examples, request/response formats, and testing commands
 
 ### Interventions
 ```http
@@ -96,8 +104,8 @@ POST   /api/interventions/{id}/photos  # Upload photo to intervention
 
 All list endpoints support:
 - `?page=1&limit=20` - Pagination
-- `?service_reference=REF123` - Filter by service reference
-- `?internal_order=ORD456` - Filter by internal order
+- `?service_reference=FTTH-2025-001` - Filter by service reference
+- `?internal_order=ORDER-001` - Filter by internal order
 - `?format=image/jpeg` - Filter photos by format
 
 ### Response Format
@@ -281,12 +289,15 @@ docs/                       # Documentation
 
 ## 🧪 Testing
 
+> **🧪 Testing strategy**: See [**Testing Strategy & Best Practices**](docs/testing-strategy.md) for comprehensive testing approach, patterns, and implementation examples
+
 ### Running Tests
 
 ```bash
-# Set up test database
+# Set up test database (uses predictable fixtures)
 php bin/console doctrine:database:create --env=test
 php bin/console doctrine:migrations:migrate --env=test
+php bin/console doctrine:fixtures:load --env=test
 
 # Run test suite
 php bin/phpunit
@@ -297,14 +308,21 @@ php bin/phpunit tests/Controller/PhotoControllerTest.php
 
 ### Test Coverage
 
-- **Unit Tests**: Entity validation and business logic
+- **Unit Tests**: Entity validation and business logic  
 - **Integration Tests**: Repository queries and database interactions
 - **Functional Tests**: API endpoint responses and authentication
 - **Security Tests**: Authentication flows and access control
 
+### Test Data
+
+- **Fixtures**: Predictable data with 5 interventions (`FTTH-2025-001` to `FTTH-2025-005`) and 5 photos
+- **Test Files**: Located in `tests/fixtures/files/` (valid images and invalid files for error testing)
+
 ---
 
 ## 🔧 Development
+
+> **🔧 Complete dev guide**: See [**Step-by-Step Development Guide**](docs/step-by-step-development-guide.md) for full development workflow, tools setup, and troubleshooting
 
 ### Code Quality
 
@@ -312,8 +330,9 @@ php bin/phpunit tests/Controller/PhotoControllerTest.php
 # Format code
 vendor/bin/php-cs-fixer fix
 
-# Static analysis
-vendor/bin/phpstan analyse
+# Static analysis (optional - install phpstan first)
+# composer require --dev phpstan/phpstan
+# vendor/bin/phpstan analyse
 
 # Validate configuration
 php bin/console lint:container
@@ -335,6 +354,12 @@ php bin/console app:user:generate-token api@example.com
 curl -H "Authorization: Bearer YOUR_TOKEN" \
      http://localhost:8000/api/interventions
 ```
+
+### Development Data
+
+- **Fixtures**: Run `php bin/console doctrine:fixtures:load` for realistic test data
+- **Sample Images**: Available in `public/data/images/` for testing uploads
+- **Test Token**: Generated automatically with fixtures (see console output)
 
 ---
 
@@ -387,10 +412,22 @@ VICH_UPLOADER_PHOTOS_DIRECTORY=/var/www/uploads/photos
 
 ## 📚 Additional Resources
 
-- [`docs/api-endpoints-conventions.md`](docs/api-endpoints-conventions.md) - API design conventions & usage guide
-- [`docs/testing-strategy.md`](docs/testing-strategy.md) - Comprehensive testing strategy & practices
-- [`docs/security-step-by-step.md`](docs/security-step-by-step.md) - Detailed security implementation
+### Quick Start & Evaluation
+- **[`docs/quick-test-guide.md`](docs/quick-test-guide.md) - 🚀 Quick 5-minute setup and test guide for evaluators**
+- [`docs/commands-audit.md`](docs/commands-audit.md) - Audit report of all commands and setup steps
+
+### Development & Implementation 
 - [`docs/step-by-step-development-guide.md`](docs/step-by-step-development-guide.md) - Complete development process and commands
+- [`docs/security-step-by-step.md`](docs/security-step-by-step.md) - Detailed security implementation
+
+### API Documentation
+- [`docs/api-endpoints-conventions.md`](docs/api-endpoints-conventions.md) - API design conventions & usage guide
+
+### Testing & Quality
+- [`docs/testing-strategy.md`](docs/testing-strategy.md) - Comprehensive testing strategy & practices  
+- [`docs/test-automation-setup.md`](docs/test-automation-setup.md) - Test automation preparation and structured fixtures
+
+### External References
 - [Symfony Documentation](https://symfony.com/doc/current/index.html)
 - [REST API Best Practices](https://restfulapi.net/)
 
