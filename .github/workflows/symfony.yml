@@ -36,8 +36,11 @@ jobs:
         php-version: '8.3'
         extensions: pdo_mysql, mysql
     - uses: actions/checkout@v4
-    - name: Copy .env.test.local
-      run: php -r "file_exists('.env.test.local') || copy('.env.test.dist', '.env.test.local');"
+    - name: Setup environment files
+      run: |
+        cp .env.example .env
+        echo "APP_SECRET=s3cr3tf0rc1" >> .env
+        php -r "file_exists('.env.test.local') || copy('.env.test.dist', '.env.test.local');"
     - name: Cache Composer packages
       id: composer-cache
       uses: actions/cache@v3
