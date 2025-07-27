@@ -47,10 +47,10 @@ cd InterventionsApi
 composer install
 
 # Configure environment
-cp .env .env.local
+cp .env.example .env.local
 # Edit DATABASE_URL in .env.local
 # For tests
-# Edit DATABASE_URL in  .env.tests
+# Edit DATABASE_URL in  .env.test
 
 # Set up database
 php bin/console doctrine:database:create
@@ -285,7 +285,7 @@ docs/                       # Documentation
 
 ```bash
 # Configure environment
-# Edit DATABASE_URL in .env.tests
+# Edit DATABASE_URL in .env.test
 
 # Set up test database (uses predictable fixtures)
 php bin/console doctrine:database:create --env=test
