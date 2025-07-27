@@ -41,6 +41,7 @@ class GenerateUserTokenCommand extends Command
         if (!$user) {
             $io->error(sprintf('User with email "%s" not found.', $email));
             $io->note('Run "php bin/console doctrine:fixtures:load" to create test users.');
+
             return Command::FAILURE;
         }
 

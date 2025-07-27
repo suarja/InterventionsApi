@@ -52,11 +52,12 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     }
 
     /**
-     * Generate a secure API token
+     * Generate a secure API token.
      */
     public function generateApiToken(): self
     {
         $this->apiToken = bin2hex(random_bytes(32));
+
         return $this;
     }
 

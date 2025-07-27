@@ -8,6 +8,7 @@ use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\Serializer\Attribute\Groups;
+use Symfony\Component\Validator\Constraints as Assert;
 use Vich\UploaderBundle\Mapping\Annotation as Vich;
 
 #[ORM\Entity(repositoryClass: PhotoRepository::class)]
@@ -22,10 +23,13 @@ class Photo
 
     #[ORM\Column(length: 255)]
     #[Groups(['photos.list', 'photos.show', 'interventions.show'])]
+    #[Assert\NotBlank]
     private ?string $filePath = null;
 
     #[ORM\Column(length: 255)]
     #[Groups(['photos.list'])]
+    #[Assert\NotBlank]
+    #[Assert\Choice(['image/jpeg', 'image/png', 'image/gif', 'image/webp'], )]
     private ?string $format = null;
 
     #[Vich\UploadableField(mapping: 'photos', fileNameProperty: 'imageName', size: 'fileSize')]
@@ -33,6 +37,11 @@ class Photo
 
     #[ORM\Column]
     #[Groups(['photos.show'])]
+    #[Assert\NotBlank]
+    #[Assert\Positive]
+    #[Assert\LessThanOrEqual(
+        value: 5 * 1024 * 1024,
+    )]
     private ?int $fileSize = null;
 
     #[ORM\Column(nullable: true)]
@@ -46,6 +55,7 @@ class Photo
     #[ORM\ManyToOne(inversedBy: 'photos', )]
     #[ORM\JoinColumn(nullable: false)]
     #[Groups(['photos.list', 'photos.show'])]
+    #[Assert\NotBlank]
     private ?Intervention $intervention = null;
 
     #[ORM\Column(length: 255)]

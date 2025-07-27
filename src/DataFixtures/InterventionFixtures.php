@@ -26,17 +26,17 @@ class InterventionFixtures extends Fixture
             $intervention->setInternalOrder($data['internalOrder']);
             $intervention->setDescription($data['description']);
             $intervention->setCreatedAt(new \DateTime());
-            
+
             // Set intervention date for some entries (for testing filtering)
             if ($index < 3) {
-                $intervention->setInterventionDate(new \DateTime('2025-01-' . (20 + $index)));
+                $intervention->setInterventionDate(new \DateTime('2025-01-'.(20 + $index)));
             }
 
             $manager->persist($intervention);
         }
 
         // Add some legacy data with old format for backward compatibility
-        for ($i = 0; $i < 5; $i++) {
+        for ($i = 0; $i < 5; ++$i) {
             $intervention = new Intervention();
             $intervention->setServiceReference('serviceRefence'.$i);
             $intervention->setInternalOrder('internalOrder'.$i);
@@ -47,7 +47,7 @@ class InterventionFixtures extends Fixture
         }
 
         $manager->flush();
-        
+
         echo "\nIntervention fixtures loaded:\n";
         echo "- 5 test interventions with predictable data\n";
         echo "- 5 legacy interventions for compatibility\n";

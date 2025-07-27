@@ -191,10 +191,10 @@ class PhotoRepository extends ServiceEntityRepository
     {
         $baseUrl = $request->server->get('SYMFONY_APPLICATION_DEFAULT_ROUTE_URL');
         $path = $helper->asset($photo, 'imageFile');
-        // Remove the last character from the baseUrl
-        $baseUrlArr = str_split($baseUrl);
-        $baseUrlArr = array_splice($baseUrlArr, 0, count($baseUrlArr) - 1);
-        $baseUrl = implode($baseUrlArr);
+        // Remove the last character from the baseUrl if it exists
+        if (null !== $baseUrl && strlen($baseUrl) > 0) {
+            $baseUrl = rtrim($baseUrl, '/');
+        }
         $photo->setFilePath($baseUrl.$path);
 
         return $photo;

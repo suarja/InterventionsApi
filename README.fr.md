@@ -8,6 +8,8 @@
 [![Symfony](https://img.shields.io/badge/Symfony-7.3-000000?style=flat&logo=symfony)](https://symfony.com)
 [![Licence](https://img.shields.io/badge/licence-MIT-green.svg)](LICENSE)
 
+**🇬🇧 [English version available](README.md) | Version anglaise disponible**
+
 ## 🎯 Vue d'ensemble
 
 Cette API fournit une gestion complète des photos associées aux interventions FTTH (Fiber to the Home). Construite avec les principes du Domain-Driven Design et des pratiques de sécurité de niveau entreprise, elle offre une interface REST complète pour l'upload, la récupération, le filtrage et la gestion des photos.
@@ -47,6 +49,8 @@ composer install
 # Configurer l'environnement
 cp .env .env.local
 # Éditer DATABASE_URL dans .env.local
+# Pour les tests
+# Éditer DATABASE_URL dans .env.test
 
 # Configurer la base de données
 php bin/console doctrine:database:create
@@ -60,8 +64,6 @@ symfony server:start
 # ou: php -S localhost:8000 -t public
 ```
 
-> **💡 Configuration détaillée** : Pour la configuration complète de développement avec tous les outils et configurations, voir [**Guide de Développement Étape par Étape**](docs/step-by-step-development-guide.md)
-
 ### Premier appel API
 
 ```bash
@@ -73,13 +75,9 @@ curl -H "Authorization: Bearer YOUR_TOKEN" \
      http://localhost:8000/api/interventions
 ```
 
-> **🔐 Détails de sécurité** : Pour la configuration complète de l'authentification et la gestion des tokens, voir [**Guide d'Implémentation Sécurité**](docs/security-step-by-step.md)
-
 ---
 
 ## 📡 Points de terminaison API
-
-> **📋 Guide API complet** : Voir [**Guide des Points de Terminaison & Utilisation API**](docs/api-endpoints-conventions.md) pour des exemples détaillés, formats de requête/réponse, et commandes de test
 
 ### Interventions
 ```http
@@ -166,7 +164,7 @@ Cette API suit les principes DDD avec une séparation claire entre la logique m�
 
 **Justification** :
 - **Flexibilité** : Contrôle complet sur le format de réponse et la logique métier
-- **Démonstration d'apprentissage** : Montre une connaissance approfondie de Symfony
+- **Apprentissage** : Permet une plus grande croissance d'apprentissage
 - **Exigences personnalisées** : Réponses inspirées HATEOAS avec métadonnées spécifiques
 - **Performance** : Pas de surcharge des fonctionnalités inutilisées d'API Platform
 
@@ -241,8 +239,6 @@ php bin/console app:user:generate-token user@example.com
 php bin/console doctrine:fixtures:load
 ```
 
-Pour l'implémentation détaillée de la sécurité, voir : [`docs/security-step-by-step.md`](docs/security-step-by-step.md)
-
 ---
 
 ## 📁 Structure du Projet
@@ -279,20 +275,20 @@ config/
 └── services.yaml           # Définitions de services
 
 docs/                       # Documentation
-├── api-endpoints-conventions.md
-├── security-step-by-step.md
-└── step-by-step-development-guide.md
+├
+└── quick-test-guide.md
 ```
 
 ---
 
 ## 🧪 Tests
 
-> **🧪 Stratégie de test** : Voir [**Stratégie de Test & Meilleures Pratiques**](docs/testing-strategy.md) pour l'approche de test complète, patterns et exemples d'implémentation
-
 ### Exécution des tests
 
 ```bash
+# Configurer l'environnement
+# Éditer DATABASE_URL dans .env.test
+
 # Configurer la base de données de test (utilise des fixtures prévisibles)
 php bin/console doctrine:database:create --env=test
 php bin/console doctrine:migrations:migrate --env=test
@@ -308,7 +304,6 @@ php bin/phpunit tests/Controller/PhotoControllerTest.php
 ### Couverture de tests
 
 - **Tests unitaires** : Validation d'entité et logique métier
-- **Tests d'intégration** : Requêtes de repository et interactions de base de données
 - **Tests fonctionnels** : Réponses d'endpoint API et authentification
 - **Tests de sécurité** : Flux d'authentification et contrôle d'accès
 
@@ -320,8 +315,6 @@ php bin/phpunit tests/Controller/PhotoControllerTest.php
 ---
 
 ## 🔧 Développement
-
-> **🔧 Guide de développement complet** : Voir [**Guide de Développement Étape par Étape**](docs/step-by-step-development-guide.md) pour le workflow de développement complet, configuration des outils, et dépannage
 
 ### Qualité du code
 
@@ -342,7 +335,7 @@ php bin/console lint:yaml
 
 Pour un guide étape par étape complet démontrant le cycle de vie principal des interventions FTTH avec des exemples curl détaillés, voir :
 
-**📖 [Guide des Points de Terminaison & Utilisation API](docs/api-endpoints-conventions.md#api-usage-guide---main-operations-lifecycle)**
+**📖 [Guide de Test API](docs/quick-test-guide.md)**
 
 Exemple rapide :
 ```bash
@@ -378,53 +371,12 @@ APP_SECRET=your-secret-key
 VICH_UPLOADER_PHOTOS_DIRECTORY=/var/www/uploads/photos
 ```
 
-### Considérations de performance
-
-- **Base de données** : Indexation appropriée sur `serviceReference` et `internalOrder`
-- **Cache** : Pattern repository prêt pour l'intégration Redis/Memcached
-- **Stockage de fichiers** : VichUploader supporte AWS S3, Google Cloud, etc.
-- **Pagination** : Requêtes LIMIT/OFFSET efficaces avec optimisation du count
-
----
-
-## 📊 Standards et Conformité API
-
-### Standards HTTP
-- ✅ **Conception RESTful** avec méthodes HTTP appropriées
-- ✅ **Codes de statut appropriés** (200, 201, 400, 401, 404, 500)
-- ✅ **Négociation de contenu** (réponses JSON)
-- ✅ **Réponses d'erreur** avec messages utiles
-
-### Standards de sécurité
-- ✅ **Directives OWASP** pour la sécurité API
-- ✅ **Validation et assainissement des entrées**
-- ✅ **Authentification** et autorisation
-- ✅ **Pas d'exposition de données sensibles** dans les réponses d'erreur
-
-### Standards de développement
-- ✅ **Standards de codage PSR-12**
-- ✅ **Déclarations de type** et types stricts
-- ✅ **Validation complète** (entité + fichier)
-- ✅ **Gestion d'exceptions** avec journalisation appropriée
-
 ---
 
 ## 📚 Ressources Supplémentaires
 
 ### Démarrage Rapide & Évaluation
 - **[`docs/quick-test-guide.md`](docs/quick-test-guide.md) - 🚀 Guide de configuration et test rapide de 5 minutes pour les évaluateurs**
-- [`docs/commands-audit.md`](docs/commands-audit.md) - Rapport d'audit de toutes les commandes et étapes de configuration
-
-### Développement & Implémentation
-- [`docs/step-by-step-development-guide.md`](docs/step-by-step-development-guide.md) - Guide complet de développement et commandes
-- [`docs/security-step-by-step.md`](docs/security-step-by-step.md) - Implémentation détaillée de la sécurité
-
-### Documentation API
-- [`docs/api-endpoints-conventions.md`](docs/api-endpoints-conventions.md) - Conventions de conception API & guide d'utilisation
-
-### Tests & Qualité
-- [`docs/testing-strategy.md`](docs/testing-strategy.md) - Stratégie de test complète & pratiques
-- [`docs/test-automation-setup.md`](docs/test-automation-setup.md) - Préparation de l'automatisation des tests et fixtures structurées
 
 ### Références Externes
 - [Documentation Symfony](https://symfony.com/doc/current/index.html)
