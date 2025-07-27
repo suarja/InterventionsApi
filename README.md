@@ -202,4 +202,14 @@ DELETE /api/photos/1
 
 [Upload Image](https://symfony.com/doc/current/controller/upload_file.html)
 - `composer require vich/uploader-bundle` -> recommended lib to handle file upload
+
+**Validator**
 - ` composer require symfony/validator`
+
+**Security**
+- [Security bundle](https://symfony.com/doc/current/security.html)
+- [Access Token Authentication](https://symfony.com/doc/current/security/access_token.html)
+- `php bin/console make:user` -> create basic user then add apiToken field
+- ``
+- ``
+- ``

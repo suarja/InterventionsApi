@@ -7,6 +7,9 @@ use Symfony\Component\HttpKernel\Event\ExceptionEvent;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use Symfony\Component\Security\Core\Exception\AuthenticationException;
+use Symfony\Component\Security\Core\Exception\AccessDeniedException;
+use Symfony\Component\Security\Core\Exception\BadCredentialsException;
 
 class ApiExceptionListener
 {
@@ -49,6 +52,9 @@ class ApiExceptionListener
     private function getErrorCode(\Throwable $exception): string
     {
         return match (true) {
+            $exception instanceof BadCredentialsException => 'AUTHENTICATION_FAILED',
+            $exception instanceof AuthenticationException => 'AUTHENTICATION_FAILED',
+            $exception instanceof AccessDeniedException => 'ACCESS_DENIED',
             $exception instanceof NotFoundHttpException => 'NOT_FOUND',
             $exception instanceof AccessDeniedHttpException => 'FORBIDDEN',
             $exception instanceof HttpException => 'BAD_REQUEST',
@@ -59,6 +65,9 @@ class ApiExceptionListener
     private function getErrorMessage(\Throwable $exception): string
     {
         return match (true) {
+            $exception instanceof BadCredentialsException => 'Authentication required. Provide a valid Authorization header with Bearer token',
+            $exception instanceof AuthenticationException => 'Authentication required. Provide a valid Authorization header with Bearer token',
+            $exception instanceof AccessDeniedException => 'Access denied. Check your API token permissions',
             $exception instanceof NotFoundHttpException => 'Resource not found',
             $exception instanceof AccessDeniedHttpException => 'Access denied',
             $exception instanceof HttpException => $exception->getMessage(),
@@ -69,6 +78,9 @@ class ApiExceptionListener
     private function getStatusCode(\Throwable $exception): int
     {
         return match (true) {
+            $exception instanceof BadCredentialsException => 401,
+            $exception instanceof AuthenticationException => 401,
+            $exception instanceof AccessDeniedException => 403,
             $exception instanceof HttpException => $exception->getStatusCode(),
             default => 500,
         };
