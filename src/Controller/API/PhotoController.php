@@ -217,4 +217,36 @@ class PhotoController extends AbstractController
             );
         }
     }
+
+    #[Route('/photos/{id}', name: 'photos.delete', requirements: ['id' => Requirement::DIGITS], methods: ['DELETE'])]
+    public function delete(int $id, PhotoRepository $photoRepository): JsonResponse
+    {
+        try {
+            $photo = $photoRepository->find($id);
+
+            if (!$photo) {
+                return $this->apiError(
+                    'NOT_FOUND',
+                    'Photo not found',
+                    ['id' => $id],
+                    Response::HTTP_NOT_FOUND
+                );
+            }
+
+            $photoRepository->remove($photo, true);
+
+            return $this->apiSuccess(
+                null,
+                ['message' => 'Photo deleted successfully'],
+                Response::HTTP_NO_CONTENT
+            );
+        } catch (\Exception $e) {
+            return $this->apiError(
+                'DELETE_ERROR',
+                'Failed to delete photo',
+                ['message' => $e->getMessage()],
+                Response::HTTP_INTERNAL_SERVER_ERROR
+            );
+        }
+    }
 }

@@ -16,28 +16,33 @@ class InterventionRepository extends ServiceEntityRepository
         parent::__construct($registry, Intervention::class);
     }
 
-    //    /**
-    //     * @return Intervention[] Returns an array of Intervention objects
-    //     */
-    //    public function findByExampleField($value): array
-    //    {
-    //        return $this->createQueryBuilder('i')
-    //            ->andWhere('i.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->orderBy('i.id', 'ASC')
-    //            ->setMaxResults(10)
-    //            ->getQuery()
-    //            ->getResult()
-    //        ;
-    //    }
+    /**
+     * Save an intervention entity to the database.
+     *
+     * @param Intervention $intervention The intervention entity to save
+     * @param bool         $flush        Whether to flush changes immediately
+     */
+    public function save(Intervention $intervention, bool $flush = false): void
+    {
+        $this->getEntityManager()->persist($intervention);
 
-    //    public function findOneBySomeField($value): ?Intervention
-    //    {
-    //        return $this->createQueryBuilder('i')
-    //            ->andWhere('i.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
+        if ($flush) {
+            $this->getEntityManager()->flush();
+        }
+    }
+
+    /**
+     * Remove an intervention entity from the database.
+     *
+     * @param Intervention $intervention The intervention entity to remove
+     * @param bool         $flush        Whether to flush changes immediately
+     */
+    public function remove(Intervention $intervention, bool $flush = false): void
+    {
+        $this->getEntityManager()->remove($intervention);
+
+        if ($flush) {
+            $this->getEntityManager()->flush();
+        }
+    }
 }
