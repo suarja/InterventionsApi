@@ -25,6 +25,8 @@ Cette API fournit une gestion complète des photos associées aux interventions 
 
 ## 🚀 Démarrage rapide
 
+> **📖 Pour les évaluateurs** : Voir [**Guide de Test Rapide**](docs/quick-test-guide.md) pour une procédure de configuration simplifiée de 5 minutes
+
 ### Prérequis
 
 - PHP 8.2+
@@ -50,7 +52,7 @@ cp .env .env.local
 php bin/console doctrine:database:create
 php bin/console doctrine:migrations:migrate
 
-# Charger des données d'exemple (optionnel)
+# Charger des données d'exemple (inclut utilisateurs test et photos)
 php bin/console doctrine:fixtures:load
 
 # Démarrer le serveur
@@ -58,10 +60,12 @@ symfony server:start
 # ou: php -S localhost:8000 -t public
 ```
 
+> **💡 Configuration détaillée** : Pour la configuration complète de développement avec tous les outils et configurations, voir [**Guide de Développement Étape par Étape**](docs/step-by-step-development-guide.md)
+
 ### Premier appel API
 
 ```bash
-# Générer un token API (voir section Sécurité)
+# Générer un token API (commande disponible après fixtures)
 php bin/console app:user:generate-token api@example.com
 
 # Tester l'API
@@ -69,9 +73,13 @@ curl -H "Authorization: Bearer YOUR_TOKEN" \
      http://localhost:8000/api/interventions
 ```
 
+> **🔐 Détails de sécurité** : Pour la configuration complète de l'authentification et la gestion des tokens, voir [**Guide d'Implémentation Sécurité**](docs/security-step-by-step.md)
+
 ---
 
 ## 📡 Points de terminaison API
+
+> **📋 Guide API complet** : Voir [**Guide des Points de Terminaison & Utilisation API**](docs/api-endpoints-conventions.md) pour des exemples détaillés, formats de requête/réponse, et commandes de test
 
 ### Interventions
 ```http
@@ -94,8 +102,8 @@ POST   /api/interventions/{id}/photos  # Uploader une photo vers une interventio
 
 Tous les endpoints de liste supportent :
 - `?page=1&limit=20` - Pagination
-- `?service_reference=REF123` - Filtrer par référence de service
-- `?internal_order=ORD456` - Filtrer par commande interne
+- `?service_reference=FTTH-2025-001` - Filtrer par référence de service
+- `?internal_order=ORDER-001` - Filtrer par commande interne
 - `?format=image/jpeg` - Filtrer les photos par format
 
 ### Format de réponse
@@ -280,12 +288,15 @@ docs/                       # Documentation
 
 ## 🧪 Tests
 
+> **🧪 Stratégie de test** : Voir [**Stratégie de Test & Meilleures Pratiques**](docs/testing-strategy.md) pour l'approche de test complète, patterns et exemples d'implémentation
+
 ### Exécution des tests
 
 ```bash
-# Configurer la base de données de test
+# Configurer la base de données de test (utilise des fixtures prévisibles)
 php bin/console doctrine:database:create --env=test
 php bin/console doctrine:migrations:migrate --env=test
+php bin/console doctrine:fixtures:load --env=test
 
 # Exécuter la suite de tests
 php bin/phpunit
@@ -301,9 +312,16 @@ php bin/phpunit tests/Controller/PhotoControllerTest.php
 - **Tests fonctionnels** : Réponses d'endpoint API et authentification
 - **Tests de sécurité** : Flux d'authentification et contrôle d'accès
 
+### Données de test
+
+- **Fixtures** : Données prévisibles avec 5 interventions (`FTTH-2025-001` à `FTTH-2025-005`) et 5 photos
+- **Fichiers de test** : Situés dans `tests/fixtures/files/` (images valides et fichiers invalides pour les tests d'erreur)
+
 ---
 
 ## 🔧 Développement
+
+> **🔧 Guide de développement complet** : Voir [**Guide de Développement Étape par Étape**](docs/step-by-step-development-guide.md) pour le workflow de développement complet, configuration des outils, et dépannage
 
 ### Qualité du code
 
@@ -311,31 +329,36 @@ php bin/phpunit tests/Controller/PhotoControllerTest.php
 # Formater le code
 vendor/bin/php-cs-fixer fix
 
-# Analyse statique
-vendor/bin/phpstan analyse
+# Analyse statique (optionnel - installer phpstan d'abord)
+# composer require --dev phpstan/phpstan
+# vendor/bin/phpstan analyse
 
 # Valider la configuration
 php bin/console lint:container
 php bin/console lint:yaml
 ```
 
-### Exemples de test API
+### Exemples d'utilisation API
 
+Pour un guide étape par étape complet démontrant le cycle de vie principal des interventions FTTH avec des exemples curl détaillés, voir :
+
+**📖 [Guide des Points de Terminaison & Utilisation API](docs/api-endpoints-conventions.md#api-usage-guide---main-operations-lifecycle)**
+
+Exemple rapide :
 ```bash
-# Lister les interventions avec filtrage
-curl -H "Authorization: Bearer TOKEN" \
-     "http://localhost:8000/api/interventions?service_reference=REF123"
+# Générer un token API
+php bin/console app:user:generate-token api@example.com
 
-# Uploader une photo
-curl -X POST \
-     -H "Authorization: Bearer TOKEN" \
-     -F "photo=@/path/to/image.jpg" \
-     http://localhost:8000/api/interventions/1/photos
-
-# Obtenir les détails d'une photo
-curl -H "Authorization: Bearer TOKEN" \
-     http://localhost:8000/api/photos/1
+# Tester l'accès API
+curl -H "Authorization: Bearer YOUR_TOKEN" \
+     http://localhost:8000/api/interventions
 ```
+
+### Données de développement
+
+- **Fixtures** : Exécuter `php bin/console doctrine:fixtures:load` pour des données de test réalistes
+- **Images d'exemple** : Disponibles dans `public/data/images/` pour tester les uploads
+- **Token de test** : Généré automatiquement avec les fixtures (voir sortie console)
 
 ---
 
@@ -388,9 +411,22 @@ VICH_UPLOADER_PHOTOS_DIRECTORY=/var/www/uploads/photos
 
 ## 📚 Ressources Supplémentaires
 
-- [`docs/api-endpoints-conventions.md`](docs/api-endpoints-conventions.md) - Conventions de conception API
+### Démarrage Rapide & Évaluation
+- **[`docs/quick-test-guide.md`](docs/quick-test-guide.md) - 🚀 Guide de configuration et test rapide de 5 minutes pour les évaluateurs**
+- [`docs/commands-audit.md`](docs/commands-audit.md) - Rapport d'audit de toutes les commandes et étapes de configuration
+
+### Développement & Implémentation
+- [`docs/step-by-step-development-guide.md`](docs/step-by-step-development-guide.md) - Guide complet de développement et commandes
 - [`docs/security-step-by-step.md`](docs/security-step-by-step.md) - Implémentation détaillée de la sécurité
-- [`docs/step-by-step-development-guide.md`](docs/step-by-step-development-guide.md) - Guide complet de développement
+
+### Documentation API
+- [`docs/api-endpoints-conventions.md`](docs/api-endpoints-conventions.md) - Conventions de conception API & guide d'utilisation
+
+### Tests & Qualité
+- [`docs/testing-strategy.md`](docs/testing-strategy.md) - Stratégie de test complète & pratiques
+- [`docs/test-automation-setup.md`](docs/test-automation-setup.md) - Préparation de l'automatisation des tests et fixtures structurées
+
+### Références Externes
 - [Documentation Symfony](https://symfony.com/doc/current/index.html)
 - [Meilleures Pratiques API REST](https://restfulapi.net/)
 
