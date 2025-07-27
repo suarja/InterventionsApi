@@ -53,7 +53,7 @@ class PhotoController extends AbstractController
 
             // Apply URL override to paginated results
             foreach ($photos as $photo) {
-                $photoRepository->overrideFilePath($helper, $photo, $baseUrl);
+                $photoRepository->overrideFilePath($helper, $photo, $request);
             }
 
             if (empty($photos) && 1 === $page) {
@@ -97,7 +97,7 @@ class PhotoController extends AbstractController
             $baseUrl = $request->server->get('SYMFONY_APPLICATION_DEFAULT_ROUTE_URL');
             $photo = $repository->findOneWithUrl(
                 $helper,
-                $baseUrl,
+                $request,
                 $id
             );
 
@@ -111,7 +111,7 @@ class PhotoController extends AbstractController
             }
 
             return $this->apiSuccessWithSerialization($photo, [
-            ], ['groups' => ['photos.show', 'interventions.show']]);
+            ], ['groups' => ['photos.show', 'interventions.index']]);
         } catch (\Exception $e) {
             return $this->apiError(
                 'INTERNAL_ERROR',

@@ -17,11 +17,11 @@ class Photo
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
-    #[Groups(['upload',  'photos.list', 'photos.show'])]
+    #[Groups(['upload',  'photos.list', 'photos.show', 'interventions.show'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
-    #[Groups(['photos.list', 'photos.show'])]
+    #[Groups(['photos.list', 'photos.show', 'interventions.show'])]
     private ?string $filePath = null;
 
     #[ORM\Column(length: 255)]
@@ -36,11 +36,11 @@ class Photo
     private ?int $fileSize = null;
 
     #[ORM\Column(nullable: true)]
-    #[Groups(['upload', 'photos.list', 'photos.show'])]
+    #[Groups(['upload', 'photos.list', 'photos.show', 'interventions.show'])]
     private ?array $metadata = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
-    #[Groups(['upload', 'photos.list', 'photos.show'])]
+    #[Groups(['upload', 'photos.list', 'photos.show', 'interventions.show'])]
     private ?\DateTime $createdAt = null;
 
     #[ORM\ManyToOne(inversedBy: 'photos', )]
@@ -49,7 +49,7 @@ class Photo
     private ?Intervention $intervention = null;
 
     #[ORM\Column(length: 255)]
-    #[Groups(['upload', 'photos.list', 'photos.show'])]
+    #[Groups(['upload', 'photos.list', 'photos.show', 'interventions.show'])]
     private ?string $imageName = null;
 
     #[ORM\Column]

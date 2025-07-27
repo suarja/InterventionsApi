@@ -6,6 +6,7 @@ namespace App\Controller\API;
 
 use App\Entity\Intervention;
 use App\Repository\InterventionRepository;
+use App\Repository\PhotoRepository;
 use App\Trait\ApiResponseTrait;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -14,6 +15,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Requirement\Requirement;
 use Symfony\Component\Validator\Validator\ValidatorInterface;
+use Vich\UploaderBundle\Templating\Helper\UploaderHelper;
 
 #[Route('/api', name: 'api.')]
 class InterventionsController extends AbstractController
@@ -68,7 +70,7 @@ class InterventionsController extends AbstractController
     }
 
     #[Route('/interventions/{id}', name: 'interventions.show', requirements: ['id' => Requirement::DIGITS], methods: ['GET'])]
-    public function show(int $id, InterventionRepository $interventionRepository): JsonResponse
+    public function show(Request $request, int $id, InterventionRepository $interventionRepository, PhotoRepository $photoRepository, UploaderHelper $helper): JsonResponse
     {
         try {
             $intervention = $interventionRepository->find($id);
@@ -80,6 +82,11 @@ class InterventionsController extends AbstractController
                     ['id' => $id],
                     Response::HTTP_NOT_FOUND
                 );
+            }
+            // Format photo url
+            $baseUrl = $request->server->get('SYMFONY_APPLICATION_DEFAULT_ROUTE_URL');
+            foreach ($intervention->getPhotos() as $photo) {
+                $photoRepository->overrideFilePath($helper, $photo, $request);
             }
 
             return $this->apiSuccessWithSerialization(

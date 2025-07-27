@@ -34,13 +34,14 @@ class Intervention
     private ?\DateTime $createdAt = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
-    #[Groups(['interventions.index'])]
+    #[Groups(['interventions.show'])]
     private ?string $description = null;
 
     /**
      * @var Collection<int, Photo>
      */
     #[ORM\OneToMany(targetEntity: Photo::class, mappedBy: 'intervention', orphanRemoval: true)]
+    #[Groups(['interventions.show'])]
     private Collection $photos;
 
     #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
