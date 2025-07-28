@@ -28,7 +28,7 @@ class InterventionCrudTest extends DatabaseTestCase
         $this->assertArrayHasKey('data', $data);
         $this->assertIsArray($data['data']);
 
-        // Now we can be precise - we know exactly 10 interventions from fixtures
+        // We know exactly 10 interventions from fixtures
         $this->assertEquals(10, $data['meta']['total'], 'Should have exactly 10 interventions from fixtures');
         $this->assertCount(10, $data['data'], 'Should return all 10 interventions');
 

@@ -29,7 +29,7 @@ class PhotoManagementTest extends DatabaseTestCase
         $this->assertArrayHasKey('data', $data);
         $this->assertIsArray($data['data']);
 
-        // Now we can be precise - we know exactly 5 photos from fixtures
+        // We know exactly 5 photos from fixtures
         $this->assertEquals(5, $data['meta']['total'], 'Should have exactly 5 photos from fixtures');
         $this->assertCount(5, $data['data'], 'Should return all 5 photos');
 
