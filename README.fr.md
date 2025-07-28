@@ -40,7 +40,7 @@ Cette API fournit une gestion complète des photos associées aux interventions 
 
 ```bash
 # Cloner le dépôt
-git clone <repository-url>
+git clone https://github.com/suarja/InterventionsApi
 cd InterventionsApi
 
 # Installer les dépendances
