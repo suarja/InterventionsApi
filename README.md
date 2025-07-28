@@ -43,11 +43,12 @@ This API provides comprehensive management of photos associated with FTTH (Fiber
 git clone https://github.com/suarja/InterventionsApi.git
 cd InterventionsApi
 
+# Configure environment (run before installing dependencies to avoid script failures)
+cp .env.example .env
+
 # Install dependencies
 composer install
 
-# Configure environment
-cp .env.example .env.local
 # Edit DATABASE_URL in .env.local
 # For tests
 # Edit DATABASE_URL in  .env.test
