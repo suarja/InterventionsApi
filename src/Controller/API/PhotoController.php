@@ -176,6 +176,7 @@ class PhotoController extends AbstractController
             $photo->setImageName($file->getClientOriginalName());
             $photo->setImageFile($file);
             $photo->setFormat($file->getClientMimeType());
+            $photo->setFileSize($file->getSize());
             $photo->setCreatedAt(new \DateTime('now'));
             $photo->setUpdatedAt(new \DateTimeImmutable('now'));
             $photo->setFilePath($file->getRealPath());

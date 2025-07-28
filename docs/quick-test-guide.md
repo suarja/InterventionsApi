@@ -12,9 +12,10 @@
 # Install dependencies
 composer install
 
-# Configure database (edit .env.local)
-cp .env .env.local
-# Edit DATABASE_URL in .env.local
+# Configure database (edit .env)
+cp .env.example .env
+
+# Edit DATABASE_URL in .env
 
 # Setup database
 php bin/console doctrine:database:create
@@ -35,7 +36,7 @@ php bin/console app:user:generate-token api@example.com
 
 ### 3. Start the Server
 ```bash
-php -S localhost:8000 -t public
+symfony server:start
 ```
 
 ---
@@ -52,7 +53,7 @@ curl -s -w "\nHTTP Status: %{http_code}\n" http://localhost:8000/api/interventio
 #### Test 2: Access with valid token (200 Expected)
 ```bash
 export TOKEN="51a5b72fc577608ae3d17d5664011cd5c63f307e8e560e48e274bf2090772bae "
-curl -s -w "\nHTTP Status: %{http_code}\n" -H "Authorization: Bearer $TOKEN" http://localhost:8000/api/interventions
+curl -s -w '%{http_code}' -H "Authorization: Bearer $TOKEN" http://localhost:8000/api/interventions | jq .
 ```
 
 ---
@@ -110,9 +111,9 @@ curl -s -X PUT http://localhost:8000/api/interventions/11 \
 
 #### Test 10: DELETE /api/interventions/{id} - Delete intervention (use high ID)
 ```bash
-curl -s -w "\nHTTP Status: %{http_code}\n" -X DELETE \
+curl -s -w '%{http_code}' -X DELETE \
   -H "Authorization: Bearer $TOKEN" \
-  http://localhost:8000/api/interventions/11
+  http://localhost:8000/api/interventions/11 | jq . 
 ```
 
 ---
@@ -131,12 +132,12 @@ curl -s -H "Authorization: Bearer $TOKEN" http://localhost:8000/api/photos/1 | j
 
 #### Test 13: GET /api/photos?service_reference=... - Filter photos by service reference
 ```bash
-curl -s -H "Authorization: Bearer $TOKEN" "http://localhost:8000/api/photos?service_reference=serviceRefence0" | jq .
+curl -s -H "Authorization: Bearer $TOKEN" "http://localhost:8000/api/photos?service_reference=FTTH-2025-001" | jq .
 ```
 
 #### Test 14: GET /api/photos?internal_order=... - Filter photos by internal order
 ```bash
-curl -s -H "Authorization: Bearer $TOKEN" "http://localhost:8000/api/photos?internal_order=internalOrder0" | jq .
+curl -s -H "Authorization: Bearer $TOKEN" "http://localhost:8000/api/photos?internal_order=ORDER-002" | jq .
 ```
 
 #### Test 15: GET /api/photos?format=image/jpeg - Filter photos by format
@@ -157,9 +158,9 @@ curl -s -X POST http://localhost:8000/api/interventions/1/photos \
 #### Test 17: DELETE /api/photos/{id} - Delete photo
 ```bash
 # Delete the photo we just uploaded (use the ID from test 16 response)
-curl -s -w "\nHTTP Status: %{http_code}\n" -X DELETE \
+curl -s -w '%{http_code}' -X DELETE \
   -H "Authorization: Bearer $TOKEN" \
-  http://localhost:8000/api/photos/5
+  http://localhost:8000/api/photos/6 | jq . 
 ```
 
 ---
