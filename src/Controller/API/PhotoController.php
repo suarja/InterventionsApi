@@ -22,7 +22,7 @@ class PhotoController extends AbstractController
 {
     use ApiResponseTrait;
 
-    #[Route('/photos', name: 'photos.list', methods: ['GET'])]
+    #[Route('/photos', name: 'photos.index', methods: ['GET'])]
     public function index(Request $request, PhotoRepository $photoRepository, UploaderHelper $helper): Response
     {
         $page = $request->query->getInt('page', 1);
@@ -94,7 +94,6 @@ class PhotoController extends AbstractController
     public function show(int $id, PhotoRepository $repository, UploaderHelper $helper, Request $request): JsonResponse
     {
         try {
-            $baseUrl = $request->server->get('SYMFONY_APPLICATION_DEFAULT_ROUTE_URL');
             $photo = $repository->findOneWithUrl(
                 $helper,
                 $request,

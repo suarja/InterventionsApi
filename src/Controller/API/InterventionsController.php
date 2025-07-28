@@ -22,7 +22,7 @@ class InterventionsController extends AbstractController
 {
     use ApiResponseTrait;
 
-    #[Route('/interventions', name: 'interventions_list', methods: ['GET'])]
+    #[Route('/interventions', name: 'interventions.index', methods: ['GET'])]
     public function index(Request $request, InterventionRepository $interventionRepository): Response
     {
         $page = $request->query->getInt('page', 1);

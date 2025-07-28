@@ -25,7 +25,6 @@ class PhotoRepository extends ServiceEntityRepository
     {
         $photo = $this->find($id);
         if ($photo) {
-            $baseUrl = $request->server->get('SYMFONY_APPLICATION_DEFAULT_ROUTE_URL');
             $this->overrideFilePath($helper, $photo, $request);
         }
 
