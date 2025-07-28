@@ -287,6 +287,8 @@ docs/                       # Documentation
 
 ```bash
 # Configure environment
+cp .env.test.example .env.test
+
 # Edit DATABASE_URL in .env.test
 
 # Set up test database (uses predictable fixtures)
