@@ -49,9 +49,10 @@ cp .env.example .env
 # Install dependencies
 composer install
 
-# Edit DATABASE_URL in .env.local
+# Edit DATABASE_URL in .env
 # For tests
-# Edit DATABASE_URL in  .env.test
+cp .env.test.example .env.test
+# Edit DATABASE_URL in .env.test
 
 # Set up database
 php bin/console doctrine:database:create
