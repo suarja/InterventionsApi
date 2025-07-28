@@ -75,7 +75,7 @@ class Photo
         return $this->filePath;
     }
 
-    public function setFilePath(string $filePath): static
+    public function setFilePath(?string $filePath): static
     {
         $this->filePath = $filePath;
 
@@ -87,7 +87,7 @@ class Photo
         return $this->format;
     }
 
-    public function setFormat(string $format): static
+    public function setFormat(?string $format): static
     {
         $this->format = $format;
 
@@ -124,7 +124,7 @@ class Photo
         return $this->fileSize;
     }
 
-    public function setFileSize(int $fileSize): static
+    public function setFileSize(?int $fileSize): static
     {
         $this->fileSize = $fileSize;
 
@@ -172,7 +172,7 @@ class Photo
         return $this->imageName;
     }
 
-    public function setImageName(string $imageName): static
+    public function setImageName(?string $imageName): static
     {
         $this->imageName = $imageName;
 
