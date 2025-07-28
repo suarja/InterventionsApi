@@ -43,14 +43,14 @@ Cette API fournit une gestion complète des photos associées aux interventions 
 git clone https://github.com/suarja/InterventionsApi
 cd InterventionsApi
 
-# Installer les dépendances
-composer install
-
 # Configurer l'environnement
-cp .env .env.local
-# Éditer DATABASE_URL dans .env.local
+cp .env.example .env
+# Éditer DATABASE_URL dans .env
 # Pour les tests
 # Éditer DATABASE_URL dans .env.test
+
+# Installer les dépendances
+composer install
 
 # Configurer la base de données
 php bin/console doctrine:database:create
@@ -287,6 +287,7 @@ docs/                       # Documentation
 
 ```bash
 # Configurer l'environnement
+cp .env.test.example .env.test
 # Éditer DATABASE_URL dans .env.test
 
 # Configurer la base de données de test (utilise des fixtures prévisibles)
