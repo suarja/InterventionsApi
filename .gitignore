@@ -25,5 +25,5 @@ public/images/photos
 ###< friendsofphp/php-cs-fixer ###
 .DS_Store
 .env
-.env.dev
+
 
