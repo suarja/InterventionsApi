@@ -72,8 +72,9 @@ symfony server:start
 php bin/console app:user:generate-token api@example.com
 
 # Test the API
+# Piping to `jq` for better terminal display
 curl -H "Authorization: Bearer YOUR_TOKEN" \
-     http://localhost:8000/api/interventions
+     http://localhost:8000/api/interventions | jq . 
 ```
 ---
 

@@ -39,7 +39,7 @@ class GenerateUserTokenCommand extends Command
         $user = $this->userRepository->findOneBy(['email' => $email]);
 
         if (!$user) {
-            $io->error(sprintf('User with email "%s" not found.', $email));
+            $io->error(sprintf('User with email "%s" not found. Did you run "php bin/console doctrine:fixtures:load" to create test users? (default email: api@example.com). Also you can add an user to the database using adminer (http://localhost:8000/adminer.php)', $email));
             $io->note('Run "php bin/console doctrine:fixtures:load" to create test users.');
 
             return Command::FAILURE;
