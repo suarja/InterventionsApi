@@ -188,7 +188,7 @@ class PhotoRepository extends ServiceEntityRepository
      */
     public function overrideFilePath(UploaderHelper $helper, Photo $photo, Request $request): Photo
     {
-        $baseUrl = $request->server->get('SYMFONY_APPLICATION_DEFAULT_ROUTE_URL');
+        $baseUrl = $request->getSchemeAndHttpHost();
         $path = $helper->asset($photo, 'imageFile');
         // Remove the last character from the baseUrl if it exists
         if (null !== $baseUrl && strlen($baseUrl) > 0) {
