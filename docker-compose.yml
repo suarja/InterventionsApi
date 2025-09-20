@@ -1,0 +1,21 @@
+version: "3.8"
+
+services:
+    database:
+        # Construction de l’image MySQL à partir du Dockerfile présent dans ce répertoire
+        build:
+            context: .
+            dockerfile: Dockerfile
+        container_name: mysql-interventions
+        environment:
+            MYSQL_ROOT_PASSWORD: root
+            MYSQL_DATABASE: interventions-api
+        ports:
+            - "3306:3306"
+        volumes:
+            # Volume pour persister les données MySQL
+            - db_data:/var/lib/mysql
+
+volumes:
+    db_data:
+        driver: local

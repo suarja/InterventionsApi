@@ -1,8 +1,8 @@
 # FTTH Intervention Photos API
 
 > **A production-ready REST API for managing FTTH intervention photos**
-> 
-> *This API was developed as part of a technical assessment for an HDS/ISO certified team, but designed and implemented with real-world production standards and practices.*
+>
+> _This API was developed as part of a technical assessment for an HDS/ISO certified team, but designed and implemented with real-world production standards and practices._
 
 [![PHP](https://img.shields.io/badge/PHP-8.2+-777BB4?style=flat&logo=php)](https://php.net)
 [![Symfony](https://img.shields.io/badge/Symfony-7.3-000000?style=flat&logo=symfony)](https://symfony.com)
@@ -55,6 +55,19 @@ cp .env.test.example .env.test
 # Edit DATABASE_URL in .env.test
 
 # Set up database
+
+# Construire l’image à partir du Dockerfile avec Docker Compose
+docker compose build
+
+# Lancer le service "database" en arrière‑plan
+docker compose up -d database
+
+# Construire l’image à partir du Dockerfile (donnez un nom à l’image)
+docker build -t interventions-api-mysql .
+
+# Lancer un conteneur à partir de l’image construite
+docker run -d -p 3306:3306 --name mysql-interventions interventions-api-mysql
+
 php bin/console doctrine:database:create
 php bin/console doctrine:migrations:migrate
 
@@ -75,13 +88,15 @@ php bin/console app:user:generate-token api@example.com
 # Test the API
 # Piping to `jq` for better terminal display
 curl -H "Authorization: Bearer YOUR_TOKEN" \
-     http://localhost:8000/api/interventions | jq . 
+     http://localhost:8000/api/interventions | jq .
 ```
+
 ---
 
 ## 📡 API Endpoints
 
 ### Interventions
+
 ```http
 GET    /api/interventions              # List interventions with filtering
 GET    /api/interventions/{id}         # Get single intervention
@@ -91,6 +106,7 @@ DELETE /api/interventions/{id}         # Delete intervention
 ```
 
 ### Photos
+
 ```http
 GET    /api/photos                     # List all photos with filtering
 GET    /api/photos/{id}                # Get single photo
@@ -101,6 +117,7 @@ POST   /api/interventions/{id}/photos  # Upload photo to intervention
 ### Filtering & Pagination
 
 All list endpoints support:
+
 - `?page=1&limit=20` - Pagination
 - `?service_reference=FTTH-2025-001` - Filter by service reference
 - `?internal_order=ORDER-001` - Filter by internal order
@@ -112,17 +129,19 @@ All responses follow a consistent HATEOAS-inspired format:
 
 ```json
 {
-  "data": [ /* Your data here */ ],
-  "meta": {
-    "success": true,
-    "timestamp": "2024-01-15T10:30:00+00:00",
-    "count": 10,
-    "total": 156,
-    "page": 1,
-    "limit": 20,
-    "pages": 8
-  },
-  "error": null
+    "data": [
+        /* Your data here */
+    ],
+    "meta": {
+        "success": true,
+        "timestamp": "2024-01-15T10:30:00+00:00",
+        "count": 10,
+        "total": 156,
+        "page": 1,
+        "limit": 20,
+        "pages": 8
+    },
+    "error": null
 }
 ```
 
@@ -164,7 +183,8 @@ This API follows DDD principles with a clear separation between domain logic and
 
 **Decision**: Pure Symfony approach over API Platform
 
-**Rationale**: 
+**Rationale**:
+
 - **Flexibility**: Complete control over response format and business logic
 - **Learning**: Allow for more learning growth
 - **Custom requirements**: HATEOAS-inspired responses with specific metadata
@@ -175,6 +195,7 @@ This API follows DDD principles with a clear separation between domain logic and
 **Decision**: VichUploaderBundle for file handling
 
 **Rationale**:
+
 - **Symfony recommended**: Official documentation recommendation
 - **Server control**: Files hosted on our infrastructure
 - **Flexibility**: Easy to extend with cloud storage later
@@ -187,6 +208,7 @@ This API follows DDD principles with a clear separation between domain logic and
 **Decision**: Manual parameter mapping in controllers
 
 **Rationale**:
+
 - **Security**: Explicit control over what users can modify
 - **Validation**: Clear validation at the controller level
 - **Transparency**: Obvious data flow and business rules
@@ -197,6 +219,7 @@ This API follows DDD principles with a clear separation between domain logic and
 **Decision**: Custom ApiResponseTrait with HATEOAS principles
 
 **Rationale**:
+
 - **Consistency**: Standardized response format across all endpoints
 - **Metadata**: Rich response metadata (pagination, timestamps, success status)
 - **Error handling**: Unified error response structure
@@ -207,6 +230,7 @@ This API follows DDD principles with a clear separation between domain logic and
 **Decision**: Symfony Access Token with Bearer authentication
 
 **Rationale**:
+
 - **Standards compliance**: RFC 6750 Bearer Token standard
 - **Scalability**: Easy to extend with JWT or OAuth2
 - **Security**: Proper authentication flow with failure handling
@@ -240,6 +264,7 @@ php bin/console app:user:generate-token user@example.com
 # Create user with fixtures
 php bin/console doctrine:fixtures:load
 ```
+
 ---
 
 ## 📁 Project Structure
@@ -306,7 +331,7 @@ php bin/phpunit tests/Controller/PhotoControllerTest.php
 
 ### Test Coverage
 
-- **Unit Tests**: Entity validation and business logic  
+- **Unit Tests**: Entity validation and business logic
 - **Functional Tests**: API endpoint responses and authentication
 - **Security Tests**: Authentication flows and access control
 
@@ -341,6 +366,7 @@ For a complete step-by-step guide demonstrating the main FTTH intervention lifec
 **📖 [API Testing Guide](docs/quick-test-guide.md)**
 
 Quick example:
+
 ```bash
 # Generate API token
 php bin/console app:user:generate-token api@example.com
@@ -379,9 +405,11 @@ VICH_UPLOADER_PHOTOS_DIRECTORY=/var/www/uploads/photos
 ## 📚 Additional Resources
 
 ### Quick Start & Evaluation
+
 - **[`docs/quick-test-guide.md`](docs/quick-test-guide.md) - 🚀 Quick 5-minute setup and test guide for evaluators**
 
 ### External References
+
 - [Symfony Documentation](https://symfony.com/doc/current/index.html)
 - [REST API Best Practices](https://restfulapi.net/)
 
@@ -389,7 +417,7 @@ VICH_UPLOADER_PHOTOS_DIRECTORY=/var/www/uploads/photos
 
 ## 🏆 Technical Assessment Context
 
-*This API was developed as part of a technical assessment for an HDS/ISO certified development team. The implementation demonstrates:*
+_This API was developed as part of a technical assessment for an HDS/ISO certified development team. The implementation demonstrates:_
 
 - **Professional Symfony development** with modern PHP practices
 - **Production-ready architecture** suitable for healthcare/ISO environments
@@ -397,7 +425,7 @@ VICH_UPLOADER_PHOTOS_DIRECTORY=/var/www/uploads/photos
 - **Clean code principles** with comprehensive error handling
 - **Scalable design** ready for real-world deployment
 
-*While built for assessment purposes, this API follows production standards and could serve as a foundation for a real FTTH management system.*
+_While built for assessment purposes, this API follows production standards and could serve as a foundation for a real FTTH management system._
 
 ---
 
