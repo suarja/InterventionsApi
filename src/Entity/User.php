@@ -34,6 +34,9 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $apiToken = null;
 
+    #[ORM\OneToOne(mappedBy: 'user', cascade: ['persist', 'remove'])]
+    private ?RefreshToken $refreshToken = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -133,6 +136,28 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setApiToken(?string $apiToken): static
     {
         $this->apiToken = $apiToken;
+
+        return $this;
+    }
+
+    public function getRefreshToken(): ?RefreshToken
+    {
+        return $this->refreshToken;
+    }
+
+    public function setRefreshToken(?RefreshToken $rt): static
+    {
+        // unset the owning side of the relation if necessary
+        if (null === $rt && null !== $this->refreshToken) {
+            $this->refreshToken->setUser(null);
+        }
+
+        // set the owning side of the relation if necessary
+        if (null !== $rt && $rt->getUser() !== $this) {
+            $rt->setUser($this);
+        }
+
+        $this->refreshToken = $rt;
 
         return $this;
     }

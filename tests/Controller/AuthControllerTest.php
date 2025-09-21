@@ -21,7 +21,7 @@ final class AuthControllerTest extends WebTestCase
     {
         $client = static::createClient();
         $client->request(
-            'POST', '/auth/register', [], [],
+            'POST', '/api/register', [], [],
             ['CONTENT_TYPE' => 'application/json'],
             json_encode([
                 'email' => $this::email, 'password' => $this::pwd,
@@ -33,7 +33,7 @@ final class AuthControllerTest extends WebTestCase
     public function testLogin(): void
     {
         $client = static::createClient();
-        $client->request('POST', '/auth/login', [], [], ['CONTENT_TYPE' => 'application/json'], json_encode([
+        $client->request('POST', '/api/login', [], [], ['CONTENT_TYPE' => 'application/json'], json_encode([
             'email' => $this::email, 'password' => $this::pwd]));
 
         $this->assertEquals(200, $client->getResponse()->getStatusCode());

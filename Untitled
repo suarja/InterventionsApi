@@ -1,0 +1,147 @@
+_            json_decode($payload, true)['user']['id']_        //print the id of the user_        $client->request('GET', '/api/request/'.json_decode($payload, true)['user']['id'], [], [], [
+            'HTTP_Authorization_        $payload = $this->_loginUser($client);_client_KernelBrowser_Kernel_KernelBrowser_Kernel_Kernel_    private function _loginUser($client)_$client_$_$client_        dd($payload);_        $payload = _loginUser();_        return $client->getResponse()->getContent();__private _        $this->_registerUser();_private _assertResponseStatusCodeSame_assertResponse_assertResponseStatusCodeSame_assertResponse_assertResponseFormatSame_assertResponse_assertResponseRedirects_assertResponse_assertResponseHasHeader_assertResponse_assertResponseNotHasHeader_assertResponse_assertResponseHeaderSame_assertResponse_assertResponseHeaderNotSame_assertResponse_assertResponseHasCookie_assertResponse_assertResponseHeaderNotSame_assertResponse_assertResponseHeaderSame_assertResponse_assertResponseNotHasHeader_assertResponse_assertResponseHeaderSame_assertResponse_assertResponseHeaderNotSame_assertResponse_assertResponseHasCookie_assertResponse_assertResponseNotHasCookie_assertResponse_assertResponseCookieValueSame_assertResponse_assertResponseIsUnprocessable_assertResponse_assertResponseIsSuccessful_assertResponse_assertResponseStatusCodeSame_assertResponse_assertResponseFormatSame_assertResponse_assertResponseRedirects_assertResponse_assertResponseHasHeader_assertResponse_assertResponseRedirects_assertResponse_assertResponseFormatSame_assertResponse_assertResponseStatusCodeSame_assertResponse_assertResponseFormatSame_assertResponse_assertResponseRedirects_assertResponse_assertResponseHasHeader_assertResponse_assertResponseNotHasHeader_assertResponse_assertResponseHeaderSame_assertResponse_assertResponseHeaderNotSame_assertResponse_assertResponseHasCookie_assertResponse_assertResponseHeaderNotSame_assertResponse_assertResponseHeaderSame_assertResponse_assertResponseNotHasHeader_assertResponse_assertResponseHasHeader_assertResponse_assertResponseRedirects_assertResponse_assertResponseFormatSame_assertResponse_assertResponseStatusCodeSame_    public function testRequest(): void
+    {
+        $client = static::createClient();
+        $client->request('GET', '/api/request/1');
+
+        self::assertResponseIsSuccessful();
+    }_        // Unhandled error if user has already a RT ?_        $jws = $this->jwtService->unserializeJWT($accessToken);_        dd($accessToken);_            throw new BadCredentialsException('Token invalid');_            throw new BadCredentialsException('Token expired');_            throw new BadCredentialsException("User not found");_            throw new BadCredentialsException("Token expired or invalid");_BadCredentialsException_        if( $this->jwtService->JWSExpires($jws) < new \DateTime() ) {
+            $isValid = false;
+        }_        if (!$isValid || !$user) {
+            throw new \RuntimeException('Invalid JWT Token');
+        }_        dd($user);_        $user = $this->userRepository->findOneBy(['email' => $payload['sub']]);_        dd($payload);_        $payload = json_decode($jws->getPayload(), true);_        $jws = $this->jwtService->unserializeJWT($token);_$accessToken__u_unserializeJWT_jwtService_jw_jwtService_        $this->jwtService->verifyJWS($token);_jwtService_j_jwtService_$accessToken_jwtService_jwtService_j_jwtService_JWTService_        private JWTService $jwtService,_private _pr_private _        $oldRt = $this->entityManager->getRepository('App\Entity\RefreshToken')->findOneBy(['token' => $token]);_        $oldRt = $repo->findOneBy(['token' => $token]);_        dd($token);_        dd($oldRt);_        dd($jws);_format_        $this->apiToken = $token;_setExpires_getExpires_$jws_$_$jws_$_$newRt_setToken_se_setToken_se_setRefreshToken_        $user->setRefreshToken($oldRt);_$user_$oldRt_        $oldRt->setExpires($newRt->getExpires)->setToken($newRt->getToken());__se_setToken_se_setExpires_getExpires_ge_getExpires_ge_getToken_ge_getUser_ge_getContent_ge_generateJWS__se_setExpires_$oldRt_$ol_$oldRt_        $repo->remove($oldRt, true);___User_where()_        ddump($oldRt);_        $oldRt = $repo->findOneBy(['token' => $token]);_RefreshTokenRepository_RefreshTokenRe_RefreshTokenRepository_RefreshToken_EntityManagerInterface_En_EntityManagerInterface_En_EntityManagerInterface_class_RefreshToken_targetEntity: _t_targetEntity: _    #[ORM\OneToOne(targetEntity: User::class, inversedBy: 'refreshToken', cascade: ['persist', 'remove'])]_User_    #[Route('/jwt/request', name: 'jwt_request', methods: ['POST'])]_                    'refreshExpires' => $rt->getExpires()->format('U')_                    'tokenExpires' => $tokens['token_expires'],__se_setRefreshToken_se_setApiToken_                    'refreshToken' => $rt->getToken(),_            $user->setApiToken($tokens['token']);_            $manager->flush();_            $manager->persist($rt);_            $rt->setToken($tokens['refresh_token'])->setExpires($tokens['refresh_expires'])->setUser($user);__set_setExpires_set_setToken_            $rt->setToken($tokens['refresh_token'])->setExpires(new \DateTimeImmutable('@'.$tokens['refresh_expires']))->setUser($user);_            $rt->setToken($tokens['refresh_token']);_RefreshToken_Refre_RefreshToken_            $jwtManager->generateTokens(
+                $jwtService,
+                $user
+            );_JWTService_JWTService_        JWTService $jwtService,_            $tokens = $jwtManager->generateTokens($this->container->get('App\Service\JWTService'), $user);_            if (!$user) {
+                return $this->json([
+                    'message' => 'Error while creating user',
+                ], 500);
+            }_        JWTManager $jwtManager,_JWTManager_JW_JWTManager_JW_JWTService_        JW_        JWTService $jwtService,_JW_JWTService_RefreshToken_        $rt->setUser($user)->setToken($tokens['refresh_token'])->setExpires((new \DateTime())->modify('+1 month'));_        $rt->setUser($user);_        $rt = new RefreshToken();_$manager_        $user->setApiToken($tokens['token'])->setRefreshToken($tokens['refresh_token']);__set_setRefreshToken_set_setPassword_set_setRoles_set_setEmail_set_setApiToken_        $user->setApiToken($tokens['token']);__set_setApiToken_set_setPassword_set_setRoles_set_setEmail_$jwtService_        JWTService $jwtService,_JWTService_JW_JWTService_         $tokents = $jwtManager->generateTokens($jwtManager, $user);_        JWTManager $jwtManager,_JWTManager_JWTM_JWTManager_JWTService_RefreshToken_    public function refreshTokens(
+        JWTService $jwtService,
+        string $refreshToken,
+    ) {
+        $oldRt = $this->entityManager->getRepository(RefreshToken::class)->findOneBy(['token' => $refreshToken]);
+
+        if (!$oldRt) {
+            throw new \RuntimeException('non-existent token');
+        }
+
+        if ($oldRt->isExpired()) {
+            throw new \RuntimeException('expired token');
+        }
+
+        $user = $oldRt->getUser();
+        if (!$user) {
+            throw new \RuntimeException('user not found');
+        }
+
+        // Invalidate old refresh token
+        $this->entityManager->remove($oldRt);
+
+        return $this->generateTokens($jwtService, $user);
+    }_public _pu_public _        return [
+            'token' => $this->jwtService->serializeJWS($jws),
+            'token_expires' => $this->jwtService->JWSExpires($jws)->format('U'),
+            'refresh_token' => $rt->getToken(),
+            'refresh_expires' => $rt->getExpires()->format('U'),
+        ];_        User $user,_User_Us_User_Us_UserPasswordHasherInterface_Us_User_JWTService_        JWTService $jwtService,_final class JWTManager
+{
+}_namespace App\Manager;_php_Ensure_$rt_$r_$rt_refreshToken_$rt_$_$rt_$rt_$rt_refreshToken_$rt_refreshToken_r_refreshToken_r_roles_r_refreshToken___refreshToken_re_refreshToken_#[Route('/api')]_    #[Route('/.well-known/jwks.json', name: 'jwt_jwks', methods: ['GET'])]_<.?php_                'email' => $this::email, 'password' => $this::pwd_        $this->assertEquals(200, $client->getResponse()->getStatusCode());_            'email' => $this::email, 'password' => $this::pwd]));_private const pwd = 'passwordStrong@34';_private const pwd = "p$asswordStrong@34";_    public function testLogin(): void
+    {
+        $client = static::createClient();
+        $client->request('POST', '/auth/login', [], [], ['CONTENT_TYPE' => 'application/json'], json_encode([
+            'email' => '_        $this->assertEquals(201, $client->getResponse()->getStatusCode());_            'email' => 'testRegister@email.com', 'password' =>_testRegister_    pubblic function testRegister(): void
+    {
+        $client = static::createClient();
+        $client->request('POST', '/auth/register', [], [], ['CONTENT_TYPE' => 'application/json'], json_encode([
+            'email' => '_where()_        } catch (\Exception $e) {
+            return $this->json([
+                'message' => 'Error while logging in: '.$e->getMessage(),
+            ], 500);
+        }_        try {
+            $user = $authManager->login(
+                $authRequestDto,
+                $passwordHasher,
+                $userRepository
+            );
+
+            if (!$user) {
+                return $this->json([
+                    'message' => 'Invalid credentials',
+                ], 401);
+            }
+
+            return $this->json([
+                'message' => 'Login successful',
+                'user' => [
+                    'id' => $user->getId(),
+                    'email' => $user->getEmail(),
+                    'apiToken' => $user->getApiToken(),
+                ],
+            ], 200);_        AuthManager $authManager,_            return $this->json([
+                'message' => 'User created successfully',
+                'user' => [
+                    'id' => $user->getId(),
+                    'email' => $user->getEmail(),
+                    'apiToken' => $user->getApiToken(),
+                ],
+            ], 201);_        try {
+            $user = $authManager->register(
+                $authRequestDto,
+                $passwordHasher,
+                $manager
+            );
+        } catch (\Exception $e) {
+            return $this->json([
+                'message' => 'Error while creating user: ' . $e->getMessage(),
+            ], 500);
+        }_AuthManager_        AuthManager $authManager,_final class AuthManager
+{
+    public function register(
+        AuthRequestDto $authRequestDto,
+        UserPasswordHasherInterface $passwordHasher,
+        EntityManagerInterface $manager,
+    ): User {
+        // Create test user
+        $user = new User();
+        $user->setEmail($authRequestDto->email);
+        $user->setRoles(['ROLE_USER']);
+
+        // Hash password
+        $hashedPassword = $passwordHasher->hashPassword(
+            $user,
+            $authRequestDto->password
+        );
+        $user->setPassword($hashedPassword);
+
+        // Generate API token
+        $user->generateApiToken();
+
+        $manager->persist($user);
+        $manager->flush();
+
+        if (!$passwordHasher->isPasswordValid($user, $authRequestDto->password)) {
+            throw new \RuntimeException('Error while creating user');
+        }
+
+        return $user;
+    }
+
+    public function login(
+        AuthRequestDto $authRequestDto,
+        UserPasswordHasherInterface $passwordHasher,
+        UserRepository $userRepository,
+    ): ?User {
+        // Find user by email
+        $user = $userRepository->findOneBy(['email' => $authRequestDto->email]);
+        if (!$user) {
+            return null;
+        }
+
+        // Verify password
+        if (!$passwordHasher->isPasswordValid($user, $authRequestDto->password)) {
+            return null;
+        }
+
+        return $user;
+    }

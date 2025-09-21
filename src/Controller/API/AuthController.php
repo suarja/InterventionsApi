@@ -12,7 +12,7 @@ use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/auth')]
+#[Route('/api')]
 final class AuthController extends AbstractController
 {
     #[Route('/register', name: 'api_register', methods: ['POST'])]

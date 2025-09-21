@@ -67,7 +67,6 @@ docker build -t interventions-api-mysql .
 
 # Lancer un conteneur à partir de l’image construite
 docker run -d -p 3306:3306 --name mysql-interventions interventions-api-mysql
-
 php bin/console doctrine:database:create
 php bin/console doctrine:migrations:migrate
 

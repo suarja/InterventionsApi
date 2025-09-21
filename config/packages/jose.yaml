@@ -1,0 +1,32 @@
+parameters:
+    env(JWT_PRIV): "%kernel.project_dir%/config/jwt/signature.jwk"
+    env(JWTSET_PRIV): "%kernel.project_dir%/config/jwt/signature.jwkset"
+    env(JWTSET_PUB): "%kernel.project_dir%/config/jwt/public.jwkset"
+
+jose:
+    keys:
+        user_sig_priv:
+            jwk:
+                value: "%env(file:JWT_PRIV)%"
+                is_public: false
+
+    key_sets:
+        user_sig_priv:
+            jwkset:
+                value: "%env(file:JWTSET_PRIV)%"
+                is_public: false
+        user_sig_pub:
+            jwkset:
+                value: "%env(file:JWTSET_PUB)%"
+                is_public: false
+
+    jws:
+        builders:
+            builder:
+                signature_algorithms: ["ES256"]
+                is_public: true
+
+        verifiers:
+            verifier:
+                signature_algorithms: ["ES256"]
+                is_public: true
