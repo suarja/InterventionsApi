@@ -3,24 +3,18 @@
 namespace App\Tests\Functional;
 
 use App\Tests\DatabaseTestCase;
+use App\Tests\Trait\AuthTrait;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 class PhotoManagementTest extends DatabaseTestCase
 {
-    private function getValidToken(): string
-    {
-        $entityManager = self::getContainer()->get('doctrine')->getManager();
-        $userRepository = $entityManager->getRepository(\App\Entity\User::class);
-        $user = $userRepository->findOneBy(['email' => 'api@example.com']);
-
-        return $user->getApiToken();
-    }
+    use AuthTrait;
 
     public function testListPhotos(): void
     {
-        $client = static::createClient();
+        [$client, $token] = $this->getValidToken();
         $client->request('GET', '/api/photos', [], [], [
-            'HTTP_AUTHORIZATION' => 'Bearer '.$this->getValidToken(),
+            'HTTP_AUTHORIZATION' => 'Bearer '.$token,
         ]);
 
         $this->assertEquals(200, $client->getResponse()->getStatusCode());
@@ -42,18 +36,17 @@ class PhotoManagementTest extends DatabaseTestCase
 
     public function testGetSinglePhoto(): void
     {
-        $client = static::createClient();
-
+        [$client, $token] = $this->getValidToken();
         // First get the list to find a real photo ID
         $client->request('GET', '/api/photos', [], [], [
-            'HTTP_AUTHORIZATION' => 'Bearer '.$this->getValidToken(),
+            'HTTP_AUTHORIZATION' => 'Bearer '.$token,
         ]);
         $listData = json_decode($client->getResponse()->getContent(), true);
         $photoId = $listData['data'][0]['id'];
 
         // Now test getting that specific photo
         $client->request('GET', '/api/photos/'.$photoId, [], [], [
-            'HTTP_AUTHORIZATION' => 'Bearer '.$this->getValidToken(),
+            'HTTP_AUTHORIZATION' => 'Bearer '.$token,
         ]);
 
         $this->assertEquals(200, $client->getResponse()->getStatusCode());
@@ -65,9 +58,9 @@ class PhotoManagementTest extends DatabaseTestCase
 
     public function testGetNonExistentPhoto(): void
     {
-        $client = static::createClient();
+        [$client, $token] = $this->getValidToken();
         $client->request('GET', '/api/photos/999', [], [], [
-            'HTTP_AUTHORIZATION' => 'Bearer '.$this->getValidToken(),
+            'HTTP_AUTHORIZATION' => 'Bearer '.$token,
         ]);
 
         $this->assertEquals(404, $client->getResponse()->getStatusCode());
@@ -75,17 +68,16 @@ class PhotoManagementTest extends DatabaseTestCase
 
     public function testUploadPhotoWithoutFile(): void
     {
-        $client = static::createClient();
-
+        [$client, $token] = $this->getValidToken();
         // First get the list to find a real intervention ID
         $client->request('GET', '/api/interventions', [], [], [
-            'HTTP_AUTHORIZATION' => 'Bearer '.$this->getValidToken(),
+            'HTTP_AUTHORIZATION' => 'Bearer '.$token,
         ]);
         $listData = json_decode($client->getResponse()->getContent(), true);
         $interventionId = $listData['data'][0]['id'];
 
         $client->request('POST', '/api/interventions/'.$interventionId.'/photos', [], [], [
-            'HTTP_AUTHORIZATION' => 'Bearer '.$this->getValidToken(),
+            'HTTP_AUTHORIZATION' => 'Bearer '.$token,
         ]);
 
         // API returns 400 for missing file
@@ -94,8 +86,7 @@ class PhotoManagementTest extends DatabaseTestCase
 
     public function testUploadPhotoToNonExistentIntervention(): void
     {
-        $client = static::createClient();
-
+        [$client, $token] = $this->getValidToken();
         // Create a simple test file
         $testFilePath = tempnam(sys_get_temp_dir(), 'test');
         file_put_contents($testFilePath, 'test');
@@ -111,7 +102,7 @@ class PhotoManagementTest extends DatabaseTestCase
         $client->request('POST', '/api/interventions/999/photos', [], [
             'photo' => $uploadedFile,
         ], [
-            'HTTP_AUTHORIZATION' => 'Bearer '.$this->getValidToken(),
+            'HTTP_AUTHORIZATION' => 'Bearer '.$token,
         ]);
 
         $this->assertEquals(404, $client->getResponse()->getStatusCode());

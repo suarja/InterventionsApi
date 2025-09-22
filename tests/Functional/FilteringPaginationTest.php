@@ -2,24 +2,35 @@
 
 namespace App\Tests\Functional;
 
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 class FilteringPaginationTest extends WebTestCase
 {
-    private function getValidToken(): string
-    {
-        $entityManager = self::getContainer()->get('doctrine')->getManager();
-        $userRepository = $entityManager->getRepository(\App\Entity\User::class);
-        $user = $userRepository->findOneBy(['email' => 'api@example.com']);
+    private const email = 'testRegister@email.com';
+    private const pwd = 'passwordStrong@34';
 
-        return $user->getApiToken();
+    private function getValidToken()
+    {
+        [$client, $payload] = $this->_registerAndLoginUser($this->_getRandomEmail());
+        $url = '/api/request/'.json_decode($payload, true)['user']['id'];
+        $accessToken = json_decode($payload, true)['token'];
+        $client->request('GET', $url, [], [], [
+            'HTTP_AUTHORIZATION' => 'Bearer '.$accessToken,
+        ]);
+
+        $tokens = $client->getResponse()->getContent();
+
+        return [$client, json_decode($tokens, true)['token']];
     }
 
     public function testInterventionPagination(): void
     {
-        $client = static::createClient();
+        [
+            $client, $token,
+        ] = $this->getValidToken();
         $client->request('GET', '/api/interventions?page=1&limit=5', [], [], [
-            'HTTP_AUTHORIZATION' => 'Bearer '.$this->getValidToken(),
+            'HTTP_AUTHORIZATION' => 'Bearer '.$token,
         ]);
 
         $this->assertEquals(200, $client->getResponse()->getStatusCode());
@@ -34,9 +45,12 @@ class FilteringPaginationTest extends WebTestCase
 
     public function testInterventionPaginationSecondPage(): void
     {
-        $client = static::createClient();
+        [
+            $client, $token,
+        ] = $this->getValidToken();
+
         $client->request('GET', '/api/interventions?page=2&limit=5', [], [], [
-            'HTTP_AUTHORIZATION' => 'Bearer '.$this->getValidToken(),
+            'HTTP_AUTHORIZATION' => 'Bearer '.$token,
         ]);
 
         $this->assertEquals(200, $client->getResponse()->getStatusCode());
@@ -47,9 +61,12 @@ class FilteringPaginationTest extends WebTestCase
 
     public function testPhotoPagination(): void
     {
-        $client = static::createClient();
+        [
+            $client, $token,
+        ] = $this->getValidToken();
+
         $client->request('GET', '/api/photos?page=1&limit=3', [], [], [
-            'HTTP_AUTHORIZATION' => 'Bearer '.$this->getValidToken(),
+            'HTTP_AUTHORIZATION' => 'Bearer '.$token,
         ]);
 
         $this->assertEquals(200, $client->getResponse()->getStatusCode());
@@ -60,9 +77,12 @@ class FilteringPaginationTest extends WebTestCase
 
     public function testEmptyFilterResults(): void
     {
-        $client = static::createClient();
+        [
+            $client, $token,
+        ] = $this->getValidToken();
+
         $client->request('GET', '/api/interventions?service_reference=NON-EXISTENT', [], [], [
-            'HTTP_AUTHORIZATION' => 'Bearer '.$this->getValidToken(),
+            'HTTP_AUTHORIZATION' => 'Bearer '.$token,
         ]);
 
         // API returns 404 when no results found with filter
@@ -71,12 +91,66 @@ class FilteringPaginationTest extends WebTestCase
 
     public function testInvalidPaginationParameters(): void
     {
-        $client = static::createClient();
+        [
+            $client, $token,
+        ] = $this->getValidToken();
+
         $client->request('GET', '/api/interventions?page=0&limit=5', [], [], [
-            'HTTP_AUTHORIZATION' => 'Bearer '.$this->getValidToken(),
+            'HTTP_AUTHORIZATION' => 'Bearer '.$token,
         ]);
 
         // API returns 500 for invalid pagination parameters
         $this->assertEquals(500, $client->getResponse()->getStatusCode());
+    }
+
+    private function _registerAndLoginUser(
+        string $email = self::email,
+    ): array {
+        $client = $this->_registerUser($email);
+        $payload = $this->_loginUser($client, $email);
+
+        return [$client, $payload];
+    }
+
+    private function _registerLoginAndRequestToken(
+        string $email = self::email,
+    ): array {
+        [$client, $payload] = $this->_registerAndLoginUser($email);
+        $url = '/api/request/'.json_decode($payload, true)['user']['id'];
+        $accessToken = json_decode($payload, true)['token'];
+        $client->request('GET', $url, [], [], [
+            'HTTP_AUTHORIZATION' => 'Bearer '.$accessToken,
+        ]);
+
+        $tokens = $client->getResponse()->getContent();
+
+        return [$client, $tokens];
+    }
+
+    private function _registerUser(
+        string $email = self::email,
+    ) {
+        $client = static::createClient();
+        $client->request(
+            'POST', '/api/register', [], [],
+            ['CONTENT_TYPE' => 'application/json'],
+            json_encode([
+                'email' => $email, 'password' => $this::pwd,
+            ]));
+
+        return $client;
+    }
+
+    private function _loginUser(KernelBrowser $client, $email = self::email): string
+    {
+        $client->request('POST', '/api/login', [], [], ['CONTENT_TYPE' => 'application/json'], json_encode([
+            'email' => $email, 'password' => $this::pwd]));
+
+        return $client->getResponse()->getContent();
+    }
+
+    private function _getRandomEmail(): string
+    {
+        return 'user'.bin2hex(random_bytes(5)).'@example.com';
     }
 }
